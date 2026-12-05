@@ -8,10 +8,10 @@ importers:
 
   .:
     devDependencies:
-      '@dev-centr/mermaid-svg-css-vars':
+      '@devcentr/mermaid-svg-css-vars':
         specifier: 0.1.2
         version: 0.1.2
-      '@dev-centr/themed-svg':
+      '@devcentr/themed-svg':
         specifier: 0.1.1
         version: 0.1.1
       '@mermaid-js/mermaid-cli':
@@ -29,13 +29,13 @@ packages:
   '@chevrotain/types@11.1.2':
     resolution: {integrity: sha512-U+HFai5+zmJCkK86QsaJtoITlboZHBqrVketcO2ROv865xfCMSFpELQoz1GkX5GzME8pTa+3kbKrZHQtI0gdbw==}
 
-  '@dev-centr/mermaid-svg-css-vars@0.1.2':
-    resolution: {integrity: sha512-XRpbCIGhcWTfAovb0I7JlV2EsJOEn/dJd3RVQSiVFVGbsweMmj1qOZ8ozmmQSNVo+y2eSJFDQEynjUUQgkofOg==}
+  '@devcentr/mermaid-svg-css-vars@0.1.2':
+    resolution: {integrity: sha512-46f/xS5VllUwXNjO2cFjLy+t81rAM5Oq0+2UVipIoC2ihPGvsZGe9FBgs6QDY16R16b1mflw0buCzKzbOFMYYg==}
     engines: {node: '>=20'}
     hasBin: true
 
-  '@dev-centr/themed-svg@0.1.1':
-    resolution: {integrity: sha512-hBZH3BKQErb3HRHOVUGL5mxPy6IHZ3EHMH0w4LoHtN+zmlj+wXC5ErVm5r0eTc8+IHN7OTjvaUMF+ZPhoNIMZA==}
+  '@devcentr/themed-svg@0.1.1':
+    resolution: {integrity: sha512-OfOJXw0adhc2/wDI540uIj44c+Jl+/qKf35bvERkQcdUc6G27aDQNYKEENqqfu0f33/HutJykxUn+DUTSs6QDg==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -873,11 +873,11 @@ snapshots:
 
   '@chevrotain/types@11.1.2': {}
 
-  '@dev-centr/mermaid-svg-css-vars@0.1.2':
+  '@devcentr/mermaid-svg-css-vars@0.1.2':
     dependencies:
-      '@dev-centr/themed-svg': 0.1.1
+      '@devcentr/themed-svg': 0.1.1
 
-  '@dev-centr/themed-svg@0.1.1':
+  '@devcentr/themed-svg@0.1.1':
     dependencies:
       '@xmldom/xmldom': 0.8.15
       color-name: 2.1.1

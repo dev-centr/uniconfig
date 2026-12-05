@@ -12,7 +12,7 @@ const puppeteerConfig = resolve('docs/puppeteer-config.json')
 const check = process.argv.includes('--check')
 const tools = {
   mmdc: resolve('node_modules/@mermaid-js/mermaid-cli/src/cli.js'),
-  adapter: resolve('node_modules/@dev-centr/mermaid-svg-css-vars/bin/mermaid-svg-css-vars.js'),
+  adapter: resolve('node_modules/@devcentr/mermaid-svg-css-vars/bin/mermaid-svg-css-vars.js'),
 }
 const temporary = mkdtempSync(join(tmpdir(), 'uniconfig-diagrams-'))
 
