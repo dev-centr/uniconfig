@@ -64,6 +64,16 @@ jobs:
       - uses: dlang-community/setup-dlang@v2
         with:
           compiler: ldc-latest
+      - name: Match local dependency paths
+        shell: pwsh
+        run: |
+          $parent = Join-Path (Split-Path $env:GITHUB_WORKSPACE) 'dlang-supplemental'
+          New-Item -ItemType Directory -Force -Path $parent | Out-Null
+          foreach ($name in 'dew','dui','vello-d') {
+            $target = Join-Path $env:GITHUB_WORKSPACE "dlang-supplemental\$name"
+            $link = Join-Path $parent $name
+            if (-not (Test-Path $link)) { cmd /c "mklink /J `"$link`" `"$target`"" }
+          }
       - name: Build headless
         working-directory: uniconfig
         run: dub build --config=application --build=release

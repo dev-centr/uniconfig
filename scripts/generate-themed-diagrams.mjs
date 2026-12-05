@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import { basename, join, resolve } from 'node:path'
 
 const diagrams = ['layers', 'schema-minus-instance']
-const imageDir = resolve('docs/modules/ROOT/images')
+const imageDir = resolve('docs/modules/uniconfig/images')
 const config = resolve('docs/mermaid-config.json')
 const puppeteerConfig = resolve('docs/puppeteer-config.json')
 const check = process.argv.includes('--check')
