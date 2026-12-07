@@ -141,7 +141,7 @@ jobs:
           cp uniconfig dist/stage/
           cp -r fallback-catalog dist/stage/
           tar -czf "dist/uniconfig-${ver}-linux-amd64.tar.gz" -C dist/stage .
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: uniconfig-linux-amd64
           path: uniconfig/dist/uniconfig-*-linux-amd64.tar.gz
