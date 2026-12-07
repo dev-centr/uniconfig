@@ -9,7 +9,25 @@ permissions:
   contents: write
 
 jobs:
-  windows:
+  verify-version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: uniconfig
+      - name: Tag matches dub.sdl
+        shell: pwsh
+        working-directory: uniconfig
+        run: |
+          $tag = "$env:GITHUB_REF_NAME" -replace '^v',''
+          $line = Select-String -Path dub.sdl -Pattern '^version\s+"([0-9.]+)"'
+          $ver = $line.Matches[0].Groups[1].Value
+          if ($tag -ne $ver) {
+            Write-Error "Tag v$tag does not match dub.sdl version $ver"
+          }
+
+  windows-installer:
+    needs: verify-version
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
@@ -39,30 +57,92 @@ jobs:
         with:
           compiler: ldc-latest
       - uses: dtolnay/rust-toolchain@stable
-      - name: Build windowed
-        working-directory: uniconfig
-        shell: bash
+      - name: Match local dependency paths
+        shell: pwsh
         run: |
-          set -euo pipefail
-          BRIDGE_ROOT="../dlang-supplemental/vello-d/vello_bridge"
-          cargo build --release --manifest-path "$BRIDGE_ROOT/Cargo.toml"
-          VELLO_BRIDGE_DIR="$(cd "$BRIDGE_ROOT/target/release" && pwd -W)"
-          export VELLO_BRIDGE_DIR
-          export DFLAGS="-L=${VELLO_BRIDGE_DIR}/vello_bridge.dll.lib"
-          dub build --config=windowed --build=release --compiler=ldc2
-          cp "${VELLO_BRIDGE_DIR}/vello_bridge.dll" .
-      - name: Pack
+          $parent = Join-Path (Split-Path $env:GITHUB_WORKSPACE) 'dlang-supplemental'
+          New-Item -ItemType Directory -Force -Path $parent | Out-Null
+          foreach ($name in 'dew','dui','vello-d') {
+            $target = Join-Path $env:GITHUB_WORKSPACE "dlang-supplemental\$name"
+            $link = Join-Path $parent $name
+            if (-not (Test-Path $link)) { cmd /c "mklink /J `"$link`" `"$target`"" }
+          }
+      - name: Install Inno Setup
+        shell: pwsh
+        run: |
+          $have = (Get-Command iscc.exe -ErrorAction SilentlyContinue) -or (Test-Path "${env:ProgramFiles(x86)}\Inno Setup *\ISCC.exe") -or (Test-Path "$env:ProgramFiles\Inno Setup *\ISCC.exe")
+          if (-not $have) { choco install innosetup -y --no-progress }
+      - name: Build windowed + installer
         working-directory: uniconfig
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force -Path dist | Out-Null
-          Copy-Item uniconfig.exe dist/uniconfig-windows-amd64.exe
-          Copy-Item vello_bridge.dll dist/ -ErrorAction SilentlyContinue
-          Copy-Item -Recurse fallback-catalog dist/fallback-catalog
-          Compress-Archive -Path dist\* -DestinationPath uniconfig-windows-amd64.zip -Force
+          & ./packaging/windows/build-installer.ps1 -Arch x64
+          & ./packaging/windows/stage-zip.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: uniconfig-windows-amd64
+          path: |
+            uniconfig/dist/*.exe
+            uniconfig/dist/*.zip
+          retention-days: 1
       - uses: softprops/action-gh-release@v3
         with:
           files: |
-            uniconfig/uniconfig-windows-amd64.zip
-            uniconfig/dist/uniconfig-windows-amd64.exe
+            uniconfig/dist/uniconfig-*-windows-x64-setup.exe
+            uniconfig/dist/uniconfig-*-windows-amd64.zip
           generate_release_notes: true
+
+  linux-headless:
+    needs: verify-version
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: dev-centr/uniconfig-core
+          path: uniconfig-core
+      - uses: actions/checkout@v7
+        with:
+          repository: dev-centr/configui-binders
+          path: configui-binders
+      - uses: actions/checkout@v7
+        with:
+          repository: dlang-supplemental/dew
+          path: dlang-supplemental/dew
+      - uses: actions/checkout@v7
+        with:
+          repository: dlang-supplemental/dui
+          path: dlang-supplemental/dui
+      - uses: actions/checkout@v7
+        with:
+          path: uniconfig
+      - uses: dlang-community/setup-dlang@v2
+        with:
+          compiler: ldc-latest
+      - name: Match local dependency paths
+        shell: bash
+        run: |
+          set -euo pipefail
+          parent="$(dirname "$GITHUB_WORKSPACE")/dlang-supplemental"
+          mkdir -p "$parent"
+          for name in dew dui; do
+            target="$GITHUB_WORKSPACE/dlang-supplemental/$name"
+            link="$parent/$name"
+            if [ ! -e "$link" ]; then ln -s "$target" "$link"; fi
+          done
+      - name: Build headless
+        working-directory: uniconfig
+        run: dub build --config=application --build=release
+      - name: Pack tarball
+        working-directory: uniconfig
+        run: |
+          ver=$(grep -E '^version "' dub.sdl | sed -E 's/^version "([^"]+)".*/\1/')
+          mkdir -p dist/stage
+          cp uniconfig dist/stage/
+          cp -r fallback-catalog dist/stage/
+          tar -czf "dist/uniconfig-${ver}-linux-amd64.tar.gz" -C dist/stage .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: uniconfig-linux-amd64
+          path: uniconfig/dist/uniconfig-*-linux-amd64.tar.gz
+          retention-days: 1
