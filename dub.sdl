@@ -1,6 +1,6 @@
 name "uniconfig"
 description "UniConfig Config Panel — schema-driven desktop editor for config files"
-version "0.1.0"
+version "0.1.1"
 authors "DevCentr"
 copyright "Copyright © 2026, DevCentr"
 homepage "https://github.com/dev-centr/uniconfig"
@@ -22,7 +22,7 @@ configuration "windowed" {
 	dependency "configui-dui" path="../configui-binders/dui"
 	dependency "dui" path="../../dlang-supplemental/dui"
 	dependency "dew" path="../../dlang-supplemental/dew"
-	dependency "tgc" version="~>0.1.1"
+	dependency "tgc" version="~>0.2.0"
 	subConfiguration "dew" "gpu"
 	dependency "glfw-d" version="~>1.1.2"
 	dependency "vello-d" path="../../dlang-supplemental/vello-d"
@@ -44,7 +44,7 @@ configuration "application" {
 	dependency "configui-dui" path="../configui-binders/dui"
 	dependency "dui" path="../../dlang-supplemental/dui"
 	dependency "dew" path="../../dlang-supplemental/dew"
-	dependency "tgc" version="~>0.1.1"
+	dependency "tgc" version="~>0.2.0"
 }
 
 configuration "dlangui-legacy" {

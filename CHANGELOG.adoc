@@ -2,6 +2,12 @@
 
 Functional notes for the desktop app. Library details: https://github.com/dev-centr/uniconfig-core
 
+== 2026-12-06 — v0.1.1 installers and CI deps
+
+* Windows Inno Setup installer under `packaging/windows/` (primary release artifact); optional portable zip from the same stage layout
+* Align `tgc` with `dew` / `configui-dui` (`~>0.2.0`) so Windows CI builds resolve again
+* Release workflow: version tag check, junction for sibling `dlang-supplemental` paths, Linux headless tarball (best-effort), artifact retention 1 day
+
 == 2026-09-08 — adaptive documentation diagrams
 
 * Rebuilt the layers and schema-minus-instance figures from Mermaid source with standalone light/dark and docs-hub host outputs
