@@ -19,7 +19,8 @@ configuration "windowed" {
 	mainSourceFile "source/app.d"
 	versions "ConfigUIWindowed"
 	excludedSourceFiles "source/app_dlangui.d" "source/uniconfig/app/window.d" "source/uniconfig/app/banner.d"
-	dependency "configui-dui" path="../configui-binders/dui"
+	dependency "app-essentials" repository="git+https://github.com/dev-centr/app-essentials.git" version="b2efb6c4157d5a69f3e7a8de5c2042338f1320aa"
+dependency "configui-dui" path="../configui-binders/dui"
 	dependency "dui" path="../../dlang-supplemental/dui"
 	dependency "dew" path="../../dlang-supplemental/dew"
 	dependency "tgc" version="~>0.2.0"
@@ -41,7 +42,8 @@ configuration "application" {
 	targetType "executable"
 	mainSourceFile "source/app.d"
 	excludedSourceFiles "source/app_dlangui.d" "source/uniconfig/app/window.d" "source/uniconfig/app/banner.d"
-	dependency "configui-dui" path="../configui-binders/dui"
+	dependency "app-essentials" repository="git+https://github.com/dev-centr/app-essentials.git" version="b2efb6c4157d5a69f3e7a8de5c2042338f1320aa"
+dependency "configui-dui" path="../configui-binders/dui"
 	dependency "dui" path="../../dlang-supplemental/dui"
 	dependency "dew" path="../../dlang-supplemental/dew"
 	dependency "tgc" version="~>0.2.0"
@@ -50,7 +52,7 @@ configuration "application" {
 configuration "dlangui-legacy" {
 	targetType "executable"
 	mainSourceFile "source/app_dlangui.d"
-	excludedSourceFiles "source/app.d" "source/uniconfig/app/dui_host.d" "source/uniconfig/app/panel_ui.d" "source/uniconfig/app/session.d" "source/uniconfig/app/document_ops.d"
+	excludedSourceFiles "source/app.d" "source/uniconfig/app/dui_host.d" "source/uniconfig/app/dui_callbacks.d" "source/uniconfig/app/panel_ui.d" "source/uniconfig/app/session.d" "source/uniconfig/app/document_ops.d"
 	dependency "configui-dlangui" path="../configui-binders/dlangui"
 	dependency "dlangui" repository="git+https://github.com/dlang-supplemental/dlangui.git" version="457ffb3c856bedba5fdcf481fc0d787e4c9c1da3"
 }

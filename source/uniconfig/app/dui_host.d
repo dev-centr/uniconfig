@@ -13,6 +13,10 @@ void bindSessionStates(ref DuiApp app, ref PanelSession s) @safe
     app.bind(s.tick);
     app.bind(s.status);
     app.bind(s.pathInput);
+    app.bind(s.updAutoCheck);
+    app.bind(s.updVerboseLogs);
+    app.bind(s.updFeedback);
+    ensurePanelEssentials(s);
 }
 
 /// One SoftwareBackend frame — CI smoke without GLFW/Vello.

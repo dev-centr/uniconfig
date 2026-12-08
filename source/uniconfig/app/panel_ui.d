@@ -7,6 +7,7 @@ import dui;
 import dui.forms;
 import configui.dui.banner;
 import configui.dui.form;
+import configui.dui.updates_diagnostics;
 import uniconfig.core;
 import uniconfig.app.session;
 import uniconfig.app.document_ops;
@@ -69,7 +70,7 @@ Widget buildPanelRoot(ref PanelSession s)
             if (s.doc.path.length)
                 loadDocumentPath(s, s.doc.path);
         })),
-        Button("About").touchFriendly().onClick(safeClick({
+        Button("Settings").touchFriendly().onClick(safeClick({
             s.showAbout = true;
             bump(s);
         })),
@@ -96,17 +97,17 @@ Widget buildPanelRoot(ref PanelSession s)
 
 private Widget buildAboutScreen(ref PanelSession s)
 {
-    import uniconfig.core.versioninfo : coreName, coreVersion;
+    ensurePanelEssentials(s);
+    auto section = buildAppEssentialsSection(s.essentials, s.updAutoCheck, s.updVerboseLogs, s.updFeedback);
     return VStack(
-        Text("About " ~ appDisplayName).fontSize(18).bold(),
-        Text(aboutLine()).fontSize(12),
-        Text(appTagline).fontSize(11),
-        Text(format("%s %s", coreName, coreVersion)).fontSize(11),
-        Text("Renderer: dui/dew + Vello").fontSize(11),
-        Text(appHomepage).fontSize(11),
-        Button("Back").touchFriendly().onClick(safeClick({
-            s.showAbout = false;
-            bump(s);
-        })),
-    ).spacing(8).padding(16);
+        HStack(
+            Text("Settings — Updates & Diagnostics").fontSize(18).bold(),
+            Spacer(),
+            Button("Back").touchFriendly().onClick(safeClick({
+                s.showAbout = false;
+                bump(s);
+            }))
+        ).width(Length.percent(100)),
+        ScrollView(section).width(Length.percent(100)).height(Length.percent(100))
+    ).spacing(8).padding(16).width(Length.percent(100)).height(Length.percent(100));
 }

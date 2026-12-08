@@ -9,7 +9,9 @@ import std.path : baseName;
 import std.process : browse;
 import uniconfig.core;
 import uniconfig.app.cli : makeOpenContext, writeDebugDump;
+import app_essentials;
 import configui.dlangui.form;
+import configui.dlangui.updates_diagnostics;
 import uniconfig.app.banner;
 import uniconfig.app.paths;
 import uniconfig.app.versioninfo;
@@ -33,7 +35,7 @@ const Action ACTION_PANEL_SAVE = new Action(PanelAction.FileSave, "Save"d, "docu
 const Action ACTION_PANEL_SAVE_AS = new Action(PanelAction.FileSaveAs, "Save As…"d);
 const Action ACTION_PANEL_RELOAD = new Action(PanelAction.FileReload, "Reload"d);
 const Action ACTION_PANEL_EXIT = new Action(PanelAction.FileExit, "Exit"d, "document-close", KeyCode.KEY_X, KeyFlag.Alt);
-const Action ACTION_PANEL_ABOUT = new Action(PanelAction.HelpAbout, "About"d);
+const Action ACTION_PANEL_ABOUT = new Action(PanelAction.HelpAbout, "Updates & Diagnostics…"d);
 const Action ACTION_PANEL_DOCS = new Action(PanelAction.HelpDocs, "Documentation"d);
 const Action ACTION_PANEL_DUMP = new Action(PanelAction.HelpDump, "Write debug dump"d);
 const Action ACTION_PANEL_UPDATES = new Action(PanelAction.CheckUpdates, "Check for updates"d);
@@ -48,6 +50,26 @@ class PanelHost : AppFrame
     HorizontalLayout split;
     Widget formHost;
     string pendingPath;
+    AppEssentials essentials;
+
+    AppEssentials ensureEssentials()
+    {
+        if (essentials !is null)
+            return essentials;
+        BuildInfo info;
+        info.appId = appName;
+        info.appName = appDisplayName;
+        info.appVersion = appVersion;
+        info.buildId = buildId();
+        info.toolkit = "D + dlangui (configui-dlangui)";
+        info.repoSlug = "dev-centr/uniconfig";
+        info.issuesUrl = "https://github.com/dev-centr/uniconfig/issues";
+        essentials = new AppEssentials(info, false);
+        essentials.daemonStatusProvider = () {
+            return doc.merged !is null ? ("open: " ~ doc.path) : "idle";
+        };
+        return essentials;
+    }
 
     this(string pending)
     {
@@ -136,6 +158,7 @@ class PanelHost : AppFrame
                 window.close();
             return true;
         case PanelAction.HelpAbout:
+        case PanelAction.CheckUpdates:
             showAbout();
             return true;
         case PanelAction.HelpDocs:
@@ -143,9 +166,6 @@ class PanelHost : AppFrame
             return true;
         case PanelAction.HelpDump:
             setStatus("Wrote " ~ writeDebugDump());
-            return true;
-        case PanelAction.CheckUpdates:
-            browse(appHomepage ~ "/releases");
             return true;
         case PanelAction.OpenConfigDir:
             browse(userConfigDir());
@@ -280,14 +300,17 @@ class PanelHost : AppFrame
 
     void showAbout()
     {
-        import uniconfig.core.versioninfo : coreName, coreVersion;
         if (window is null)
             return;
-        window.showMessageBox(UIString.fromRaw("About "d ~ to!dstring(appDisplayName)),
-                UIString.fromRaw(to!dstring(aboutLine() ~ "\n" ~ appTagline
-                    ~ "\n" ~ coreName ~ " " ~ coreVersion
-                    ~ "\nRenderer: dlangui (optional Vello: dub build -c vello-windows)"
-                    ~ "\n" ~ appHomepage)));
+        auto mgr = ensureEssentials();
+        auto dlg = new Dialog(UIString.fromRaw("Settings — Updates & Diagnostics"d), window,
+                DialogFlag.Modal | DialogFlag.Resizable, 680, 540);
+        auto root = new VerticalLayout();
+        root.layoutWidth(FILL_PARENT).layoutHeight(FILL_PARENT);
+        root.addChild(buildDlanguiUpdatesDiagnosticsTab(mgr));
+        dlg.addChild(root);
+        dlg.addChild(dlg.createButtonsPanel([ACTION_CLOSE], 0, 0));
+        dlg.show();
     }
 
     void setStatus(string s)

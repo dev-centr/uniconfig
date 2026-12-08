@@ -2,6 +2,10 @@
 
 Functional notes for the desktop app. Library details: https://github.com/dev-centr/uniconfig-core
 
+== Unreleased
+
+* Add standardized **Updates & Diagnostics** settings screen in both the `dui` (`SettingsDialog` / `UpdatesDiagnosticsPanel`) and Win32/GDI (`Window`) hosts backed by `app-essentials` (`Version & Updates`, `Debug Information`, `Application Logs`).
+
 == 2026-12-06 — v0.1.1 installers and CI deps
 
 * Windows Inno Setup installer under `packaging/windows/` (primary release artifact); optional portable zip from the same stage layout
