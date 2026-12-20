@@ -2,24 +2,41 @@ module uniconfig.app.session;
 
 import app_essentials;
 import dui;
-import uniconfig.core;
 import uniconfig.app.cli : makeOpenContext;
 import uniconfig.app.paths : registryFile;
 import uniconfig.app.versioninfo;
+import uniconfig.core;
+
+enum PanelView : ubyte
+{
+    home,
+    editor,
+    settings,
+}
 
 struct PanelSession
 {
     OpenedDocument doc;
     ConfigRegistry registry;
+    AppConfigEntry[] apps;
     OpenContext ctx;
+    PanelView view = PanelView.home;
     State!int tick = State!int(0);
     State!string status = State!string("Ready");
     State!string pathInput = State!string("");
+    State!string homeSearch = State!string("");
+    State!string editorSearch = State!string("");
     State!bool updAutoCheck = State!bool(true);
     State!bool updVerboseLogs = State!bool(false);
     State!string updFeedback = State!string("");
+    bool isDark = true;
     bool showAbout;
+    bool instantSave = true;
+    bool editingDuiDefaults;
     AppEssentials essentials;
+    ConfigFileWatcher watcher;
+    void delegate() @trusted requestUiRebuild;
+    string delegate(string currentPath, string title) @trusted onBrowseFile;
 }
 
 void ensurePanelEssentials(ref PanelSession s) @trusted
@@ -31,25 +48,32 @@ void ensurePanelEssentials(ref PanelSession s) @trusted
     info.appName = appDisplayName;
     info.appVersion = appVersion;
     info.buildId = buildId();
-    info.toolkit = "D + dui / dew (configui-dui)";
+    info.toolkit = "D + dui / dew / tgc (configui-dui)";
     info.repoSlug = "dev-centr/uniconfig";
     info.issuesUrl = "https://github.com/dev-centr/uniconfig/issues";
     s.essentials = new AppEssentials(info, false);
     auto sPtr = &s;
     s.essentials.daemonStatusProvider = () @trusted {
-        return sPtr.doc.merged !is null ? ("open: " ~ sPtr.doc.path) : "idle";
+        return sPtr.doc.merged !is null ? ("open: " ~ sPtr.doc.path) : "home";
     };
 }
 
-void initPanelSession(ref PanelSession s, string pendingPath)
+void refreshApps(ref PanelSession s) @trusted
+{
+    s.apps = loadAppRegistry();
+}
+
+void initPanelSession(ref PanelSession s, string pendingPath) @trusted
 {
     s.ctx = makeOpenContext();
     s.registry = loadRegistry(registryFile());
+    refreshApps(s);
     if (pendingPath.length)
         s.pathInput = pendingPath;
+    s.view = PanelView.home;
 }
 
-void bump(ref PanelSession s)
+void bump(ref PanelSession s) @safe
 {
     s.tick = s.tick.value + 1;
 }

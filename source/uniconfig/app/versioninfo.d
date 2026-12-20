@@ -2,10 +2,10 @@ module uniconfig.app.versioninfo;
 
 enum string appName = "uniconfig";
 enum string appDisplayName = "UniConfig Config Panel";
-enum string appVersion = "0.1.1";
-enum string appTagline = "Schema-driven Control Panel for config files";
+enum string appVersion = "0.2.0";
+enum string appTagline = "Schema-driven Control Panel for config files & engine defaults";
 enum string appHomepage = "https://github.com/dev-centr/uniconfig";
-enum string appDocs = "https://docs.devcentr.org/uniconfig/";
+enum string appDocs = "https://docs.devcentr.org/tools/uniconfig/";
 
 string buildId()
 {

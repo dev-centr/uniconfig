@@ -13,8 +13,8 @@ image::layers.svg[alt="Engine, vocabulary, form binder, ConfigUI shell"]
 
 Syntax parsers live in the engine. **Semantic vocabulary** (which fields exist) ships with **your app**:
 
-. Add `uniconfig/catalog.sdl` + JSON Schema beside your product.
-. Call `registerCatalogSource` on startup — writes a pointer in `%LOCALAPPDATA%\UniConfig\catalog-index.sdl`.
+. Add `uniconfig/catalog.kdl` + JSON Schema beside your product.
+. Call `registerCatalogSource` on startup — writes a pointer in `%LOCALAPPDATA%\UniConfig\catalog-index.kdl`.
 . ConfigUI lazy-loads that catalog when a matching file opens.
 
 See xref:howto-ship-vocabulary.adoc[Ship vocabulary with your app]. You do not open PRs to UniConfig for normal app settings.
@@ -29,7 +29,7 @@ Bundled `fallback-catalog/` beside the executable covers Git, DUB, Terraform, an
 [source,powershell]
 ----
 uniconfig .\fixtures\sample.gitconfig
-uniconfig register-catalog --id com.example.app --catalog .\uniconfig\catalog.sdl --repository https://github.com/example/app
+uniconfig register-catalog --id com.example.app --catalog .\uniconfig\catalog.kdl --repository https://github.com/example/app
 uniconfig dump .\fixtures\sample.gitconfig
 ----
 

@@ -82,4 +82,4 @@ jobs:
         shell: pwsh
         run: |
           .\uniconfig.exe --version
-          .\uniconfig.exe dump .\fallback-catalog\settings.example.sdl
+          .\uniconfig.exe dump .\fallback-catalog\settings.example.kdl

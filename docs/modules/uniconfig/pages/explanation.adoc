@@ -25,7 +25,7 @@ You are not loading profiles to parse profiles. You parse with codecs; you overl
 
 When a file opens, the engine tries, in order:
 
-. Glob match from **registered app catalogs** (`catalog-index.sdl`) or bundled fallback
+. Glob match from **registered app catalogs** (`catalog-index.kdl`) or bundled fallback
 . Sidecar / `$schema` next to the file
 . **On-the-fly inference** from instance keys (weakest — no unset fields)
 
@@ -33,7 +33,7 @@ Registration is lazy: catalogs load when needed, stale paths prune on read. No m
 
 == What app developers do
 
-. Ship `uniconfig/catalog.sdl` + schemas in **their repo**
+. Ship `uniconfig/catalog.kdl` + schemas in **their repo**
 . Register the catalog path on startup (`registerCatalogSource`)
 . Provide a repository URL or declare closed source (required metadata)
 
@@ -41,7 +41,7 @@ See xref:howto-ship-vocabulary.adoc[Ship vocabulary]. The bundled `fallback-cata
 
 == What ConfigUI still does locally
 
-* **Register after touch** — opened file paths in `registry.sdl` (left tree)
+* **Register after touch** — opened file paths in `registry.kdl` (left tree)
 * **Round-trip** — write instance back to the project's config file; vocabulary stays in catalog/schema or sidecars
 
 HCL programs and `for_each` stay out of v0.1; `.tfvars` assignments are in.

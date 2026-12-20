@@ -29,7 +29,7 @@ ConfigUI (app) ── registry tree, format banner, file I/O
 
 When a file opens:
 
-. Registered app catalogs (`catalog-index.sdl`)
+. Registered app catalogs (`catalog-index.kdl`)
 . Bundled `fallback-catalog/` (third-party tools only)
 . Sidecar `*.schema.json` / `$schema`
 . On-the-fly inference

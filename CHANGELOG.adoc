@@ -2,8 +2,14 @@
 
 Functional notes for the desktop app. Library details: https://github.com/dev-centr/uniconfig-core
 
-== Unreleased
+== 2026-12-20 — v0.2.0 Native DX12 host, Home UI, DUI Engine Configurator & Logos
 
+* Replaced slow GLFW busy-spin startup with native Win32 DX12 Vello GPU host (`DXGI_SCALING_NONE`, synced background color, GDI DIB fallback, `SUBSYSTEM:WINDOWS` with zero console flash), bundled Google Sans typography, and event-driven POSIX GLFW (`glfwWaitEventsTimeout`).
+* Added Home UI with registered apps, recent files, native file browser dialog, and built-in **DUI Engine Configurator** (`defaults-v0.1.kdl`).
+* Migrated fallback catalog & example settings from SDL to KDL (`catalog.kdl`, `settings.example.kdl`).
+* Switched to `uniconfig-core v0.2.0` (atomic lock-safe writes + kernel `ConfigFileWatcher` hot-reload) and `configui-binders:configui-dui v0.3.2` (themed banner buttons, consolidated group cards, schema extensions).
+* Added FreeCLI `--json` CLI commands (`apps`, `dump`, `--self-test`, `--dump-shots`, `--version`) and `skills/uniconfig/SKILL.md`.
+* Designed and embedded brand SVG marks (`uniconfig-{glyph,mark,glyph-mono}.svg`) and multi-size `uniconfig.ico`.
 * Add standardized **Updates & Diagnostics** settings screen in both the `dui` (`SettingsDialog` / `UpdatesDiagnosticsPanel`) and Win32/GDI (`Window`) hosts backed by `app-essentials` (`Version & Updates`, `Debug Information`, `Application Logs`).
 
 == 2026-12-06 — v0.1.1 installers and CI deps

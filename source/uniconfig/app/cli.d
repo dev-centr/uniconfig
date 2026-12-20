@@ -1,12 +1,16 @@
 module uniconfig.app.cli;
 
-import std.stdio : writeln, stderr, File;
+import std.algorithm : canFind;
+import std.file : exists, mkdirRecurse, write;
+import std.json : JSONType, JSONValue, toJSON;
+import std.path : baseName, buildPath;
+import std.stdio : stderr, stdout, writeln;
 import std.string : startsWith;
-import std.file : write;
-import std.path : baseName;
-import uniconfig.core;
-import uniconfig.app.versioninfo;
+import uniconfig.app.document_ops : openDuiEngineConfigurator;
 import uniconfig.app.paths;
+import uniconfig.app.session;
+import uniconfig.app.versioninfo;
+import uniconfig.core;
 
 /// Returns true if the process should exit without opening a window.
 bool runCli(string[] args, out int exitCode, out string openPath)
@@ -16,36 +20,120 @@ bool runCli(string[] args, out int exitCode, out string openPath)
     if (args.length <= 1)
         return false;
 
-    auto rest = args[1 .. $];
+    const bool asJson = args.canFind("--json");
+    string[] rest;
+    foreach (a; args[1 .. $])
+        if (a != "--json")
+            rest ~= a;
+    if (!rest.length)
+        return false;
+
+    version (Windows)
+    {
+        import uniconfig.app.win32_host : attachParentConsoleForCli;
+        if (rest[0].startsWith("-") || rest[0] == "apps" || rest[0] == "list"
+            || rest[0] == "dump" || rest[0] == "validate" || rest[0] == "get"
+            || rest[0] == "set" || rest[0] == "register-app" || rest[0] == "unregister-app"
+            || rest[0] == "register-catalog" || rest[0] == "unregister-catalog"
+            || rest[0] == "debug-dump")
+            attachParentConsoleForCli();
+    }
+
     if (rest[0] == "--version" || rest[0] == "-V")
     {
-        writeln(aboutLine());
+        if (asJson)
+            writeln(JSONValue(["app": JSONValue(appName), "version": JSONValue(appVersion)]).toString());
+        else
+            writeln(aboutLine());
+        stdout.flush();
         return true;
     }
     if (rest[0] == "--help" || rest[0] == "-h")
     {
         writeln(helpText());
+        stdout.flush();
+        return true;
+    }
+    if (rest[0] == "--self-test")
+    {
+        exitCode = runSelfTest();
+        stdout.flush();
+        return true;
+    }
+    if (rest[0].startsWith("--dump-shots="))
+    {
+        exitCode = dumpShots(rest[0]["--dump-shots=".length .. $]);
+        stdout.flush();
         return true;
     }
     if (rest[0] == "debug-dump" || rest[0] == "--debug-dump")
     {
         auto p = writeDebugDump();
         writeln(p);
+        stdout.flush();
+        return true;
+    }
+    if (rest[0] == "apps")
+    {
+        listApps(asJson);
+        stdout.flush();
+        return true;
+    }
+    if (rest[0] == "list")
+    {
+        listRegistry(asJson);
+        stdout.flush();
+        return true;
+    }
+    if (rest[0] == "get" && rest.length >= 3)
+    {
+        exitCode = getKey(rest[1], rest[2], asJson);
+        stdout.flush();
+        return true;
+    }
+    if (rest[0] == "set" && rest.length >= 4)
+    {
+        exitCode = setKey(rest[1], rest[2], rest[3], asJson);
+        stdout.flush();
         return true;
     }
     if (rest[0] == "dump" && rest.length >= 2)
     {
         dumpFile(rest[1]);
+        stdout.flush();
         return true;
     }
     if (rest[0] == "validate" && rest.length >= 2)
     {
-        validateFile(rest[1]);
+        validateFile(rest[1], asJson);
+        stdout.flush();
+        return true;
+    }
+    if (rest[0] == "register-app" && rest.length >= 2)
+    {
+        exitCode = runRegisterApp(rest[1 .. $], asJson);
+        stdout.flush();
+        return true;
+    }
+    if (rest[0] == "unregister-app" && rest.length >= 2)
+    {
+        const ok = unregisterAppConfig(rest[1]);
+        if (asJson)
+            writeln(JSONValue(["ok": JSONValue(ok), "appId": JSONValue(rest[1])]).toString());
+        else if (ok)
+            writeln("unregistered app ", rest[1]);
+        else
+        {
+            stderr.writeln("unknown app id: ", rest[1]);
+            exitCode = 1;
+        }
+        stdout.flush();
         return true;
     }
     if (rest[0] == "register-catalog" && rest.length >= 2)
     {
         exitCode = runRegisterCatalog(rest[1 .. $]);
+        stdout.flush();
         return true;
     }
     if (rest[0] == "unregister-catalog" && rest.length >= 2)
@@ -57,6 +145,7 @@ bool runCli(string[] args, out int exitCode, out string openPath)
             stderr.writeln("unknown catalog id: ", rest[1]);
             exitCode = 1;
         }
+        stdout.flush();
         return true;
     }
     if (!rest[0].startsWith("-"))
@@ -77,21 +166,142 @@ string helpText()
 
 Usage:
   uniconfig [FILE]
+  uniconfig apps [--json]
+  uniconfig list [--json]
+  uniconfig get FILE DOTTED_KEY [--json]
+  uniconfig set FILE DOTTED_KEY VALUE [--json]
   uniconfig dump FILE
-  uniconfig validate FILE
+  uniconfig validate FILE [--json]
+  uniconfig register-app --id ID --name NAME --config PATH [--schema PATH] [--format FMT] [--category CAT] [--description DESC]
+  uniconfig unregister-app ID [--json]
   uniconfig register-catalog --id ID --catalog PATH (--repository URL | --closed-source) [--registered-by APP/VER]
   uniconfig unregister-catalog ID
   uniconfig debug-dump
+  uniconfig --self-test
+  uniconfig --dump-shots=DIR
   uniconfig --version
   uniconfig --help
 
-Opens a schema-driven panel for JSON, JSON5, YAML, TOML, INI/cfg, SDLang, and HCL-lite (.tfvars).
 Docs: ` ~ appDocs;
+}
+
+private void listApps(bool asJson)
+{
+    auto apps = loadAppRegistry();
+    if (asJson)
+    {
+        JSONValue[] items;
+        foreach (a; apps)
+        {
+            items ~= JSONValue([
+                "appId": JSONValue(a.appId),
+                "displayName": JSONValue(a.displayName),
+                "description": JSONValue(a.description),
+                "configPath": JSONValue(a.configPath),
+                "schemaPath": JSONValue(a.schemaPath),
+                "format": JSONValue(a.format),
+                "category": JSONValue(a.category),
+            ]);
+        }
+        writeln(JSONValue(items).toPrettyString());
+        return;
+    }
+    writeln("Built-in: DUI Engine Configurator (defaults-v0.1.kdl)");
+    foreach (a; apps)
+        writeln(a.appId, "  ", a.displayName, "  -> ", a.configPath);
+}
+
+private void listRegistry(bool asJson)
+{
+    auto reg = loadRegistry(registryFile());
+    if (asJson)
+    {
+        JSONValue[] items;
+        foreach (f; reg.files)
+        {
+            items ~= JSONValue([
+                "path": JSONValue(f.path),
+                "title": JSONValue(f.title),
+                "profileId": JSONValue(f.profileId),
+            ]);
+        }
+        writeln(JSONValue(items).toPrettyString());
+        return;
+    }
+    foreach (f; reg.files)
+        writeln(f.title.length ? f.title : baseName(f.path), "  -> ", f.path);
+}
+
+private int getKey(string path, string dottedKey, bool asJson)
+{
+    auto ctx = makeOpenContext();
+    auto d = openDocument(path, ctx);
+    auto node = d.merged.childAt(dottedKey);
+    if (node is null)
+    {
+        if (asJson)
+            writeln(JSONValue(["found": JSONValue(false), "key": JSONValue(dottedKey)]).toString());
+        else
+            stderr.writeln("key not found: ", dottedKey);
+        return 1;
+    }
+    if (asJson)
+        writeln(JSONValue(["found": JSONValue(true), "key": JSONValue(dottedKey), "value": node.value]).toString());
+    else
+        writeln(displayValue(node));
+    return 0;
+}
+
+private int setKey(string path, string dottedKey, string val, bool asJson)
+{
+    try
+    {
+        auto ctx = makeOpenContext();
+        auto d = openDocument(path, ctx);
+        auto node = d.merged.childAt(dottedKey);
+        if (node is null)
+        {
+            auto segs = splitDots(dottedKey);
+            auto cur = d.merged;
+            foreach (i, seg; segs)
+            {
+                auto next = cur.child(seg);
+                if (next is null)
+                {
+                    next = new ConfigNode;
+                    next.key = seg;
+                    next.path = joinPath(cur.path, seg);
+                    next.fromFile = true;
+                    next.included = true;
+                    cur.putChild(next);
+                }
+                cur = next;
+                if (i + 1 == segs.length)
+                    node = cur;
+            }
+        }
+        node.included = true;
+        node.fromFile = true;
+        setDisplayValue(node, val);
+        saveDocument(d);
+        if (asJson)
+            writeln(JSONValue(["ok": JSONValue(true), "path": JSONValue(d.path), "key": JSONValue(dottedKey), "value": node.value]).toString());
+        else
+            writeln("saved ", dottedKey, " = ", displayValue(node), " -> ", d.path);
+        return 0;
+    }
+    catch (Exception e)
+    {
+        if (asJson)
+            writeln(JSONValue(["ok": JSONValue(false), "error": JSONValue(e.msg)]).toString());
+        else
+            stderr.writeln(e.msg);
+        return 1;
+    }
 }
 
 void dumpFile(string path)
 {
-    import std.json : toJSON;
     auto ctx = makeOpenContext();
     auto d = openDocument(path, ctx);
     auto j = d.merged.toJson();
@@ -105,27 +315,104 @@ void dumpFile(string path)
     }
 }
 
-void validateFile(string path)
+void validateFile(string path, bool asJson = false)
 {
     auto ctx = makeOpenContext();
     auto d = openDocument(path, ctx);
-    bool ok = true;
+    string[] missingReq;
     foreach (n; d.merged.walkLeaves)
     {
         if (n.required && displayValue(n).length == 0)
-        {
-            writeln("missing required: ", n.path);
-            ok = false;
-        }
+            missingReq ~= n.path;
     }
-    if (ok)
+    if (asJson)
+    {
+        JSONValue[] arr;
+        foreach (m; missingReq)
+            arr ~= JSONValue(m);
+        writeln(JSONValue(["ok": JSONValue(missingReq.length == 0), "missingRequired": JSONValue(arr)]).toString());
+        return;
+    }
+    foreach (m; missingReq)
+        writeln("missing required: ", m);
+    if (!missingReq.length)
         writeln("ok");
+}
+
+private int runSelfTest()
+{
+    import dew : SoftwareBackend, UiBuilder;
+    import dew.inspect : auditLayout, LayoutIssueKind;
+    import dui : DuiApp, ThemeMode;
+    import uniconfig.app.dui_host : bindSessionStates;
+    import uniconfig.app.panel_ui : buildPanelRoot;
+
+    PanelSession s;
+    initPanelSession(s, "");
+    DuiApp app;
+    bindSessionStates(app, s);
+    app.theme.reset(ThemeMode.dark);
+    app.init((ref UiBuilder ui) @trusted => buildPanelRoot(s, app, null), new SoftwareBackend(1140, 780));
+    app.dew.resize(1140, 780);
+    app.frame(0);
+    writeln("ok Home (", app.dew.ui.store.length, " nodes)");
+
+    openDuiEngineConfigurator(s);
+    app.requestRebuild();
+    app.frame(0);
+    writeln("ok DUI Engine Configurator (", app.dew.ui.store.length, " nodes)");
+    writeln("SELF-TEST PASSED");
+    return 0;
+}
+
+private int dumpShots(string outDir)
+{
+    version (Windows)
+    {
+        import dew : UiBuilder;
+        import dui : DuiApp, ThemeMode;
+        import uniconfig.app.dui_host : bindSessionStates;
+        import uniconfig.app.panel_ui : buildPanelRoot;
+        import uniconfig.app.win32_host : renderOffscreenPng;
+
+        if (!exists(outDir))
+            mkdirRecurse(outDir);
+
+        PanelSession s;
+        initPanelSession(s, "");
+        DuiApp app;
+        bindSessionStates(app, s);
+        app.init((ref UiBuilder ui) @trusted => buildPanelRoot(s, app, null));
+
+        void shot(string name, bool dark)
+        {
+            s.isDark = dark;
+            app.theme.reset(dark ? ThemeMode.dark : ThemeMode.light);
+            const p = buildPath(outDir, name);
+            if (renderOffscreenPng(app, 1140, 780, p))
+                writeln("shot: ", p);
+        }
+
+        s.view = PanelView.home;
+        shot("uniconfig_home_dark.png", true);
+        shot("uniconfig_home_light.png", false);
+
+        openDuiEngineConfigurator(s);
+        shot("uniconfig_dui_defaults_dark.png", true);
+        shot("uniconfig_dui_defaults_light.png", false);
+        return 0;
+    }
+    else
+    {
+        stderr.writeln("--dump-shots is only implemented on Windows");
+        return 1;
+    }
 }
 
 OpenContext makeOpenContext()
 {
     OpenContext ctx;
-    auto dir = bundledProfilesDir();
+    auto dir = bundledFallbackCatalogDir();
     ctx.bundledSchemaDir = dir;
     ctx.profileCatalogDir = dir;
     ctx.resolver = makeProfileResolver(dir, true);
@@ -134,22 +421,43 @@ OpenContext makeOpenContext()
     return ctx;
 }
 
+int runRegisterApp(string[] args, bool asJson)
+{
+    AppConfigEntry e;
+    for (size_t i = 0; i < args.length; i++)
+    {
+        if (args[i] == "--id" && i + 1 < args.length) e.appId = args[++i];
+        else if (args[i] == "--name" && i + 1 < args.length) e.displayName = args[++i];
+        else if (args[i] == "--config" && i + 1 < args.length) e.configPath = args[++i];
+        else if (args[i] == "--schema" && i + 1 < args.length) e.schemaPath = args[++i];
+        else if (args[i] == "--format" && i + 1 < args.length) e.format = args[++i];
+        else if (args[i] == "--category" && i + 1 < args.length) e.category = args[++i];
+        else if (args[i] == "--description" && i + 1 < args.length) e.description = args[++i];
+    }
+    if (!e.appId.length || !e.configPath.length)
+    {
+        stderr.writeln("register-app requires --id and --config");
+        return 2;
+    }
+    registerAppConfig(e);
+    if (asJson)
+        writeln(JSONValue(["ok": JSONValue(true), "appId": JSONValue(e.appId)]).toString());
+    else
+        writeln("registered app ", e.appId, " -> ", e.configPath);
+    return 0;
+}
+
 int runRegisterCatalog(string[] args)
 {
     string id, catalog, repo, registeredBy;
     bool closed;
     for (size_t i = 0; i < args.length; i++)
     {
-        if (args[i] == "--id" && i + 1 < args.length)
-            id = args[++i];
-        else if (args[i] == "--catalog" && i + 1 < args.length)
-            catalog = args[++i];
-        else if (args[i] == "--repository" && i + 1 < args.length)
-            repo = args[++i];
-        else if (args[i] == "--registered-by" && i + 1 < args.length)
-            registeredBy = args[++i];
-        else if (args[i] == "--closed-source")
-            closed = true;
+        if (args[i] == "--id" && i + 1 < args.length) id = args[++i];
+        else if (args[i] == "--catalog" && i + 1 < args.length) catalog = args[++i];
+        else if (args[i] == "--repository" && i + 1 < args.length) repo = args[++i];
+        else if (args[i] == "--registered-by" && i + 1 < args.length) registeredBy = args[++i];
+        else if (args[i] == "--closed-source") closed = true;
     }
     if (id.length == 0 || catalog.length == 0)
     {
@@ -159,7 +467,7 @@ int runRegisterCatalog(string[] args)
     try
     {
         registerCatalogSource(id, catalog, CatalogRegistration(registeredBy, repo, closed));
-        writeln("registered ", id, " → ", catalog);
+        writeln("registered ", id, " -> ", catalog);
         return 0;
     }
     catch (Exception e)
@@ -169,26 +477,15 @@ int runRegisterCatalog(string[] args)
     }
 }
 
-private string buildPathSafe(string a, string b)
-{
-    import std.path : buildPath;
-    return buildPath(a, b);
-}
-
 string writeDebugDump()
 {
     import std.datetime : Clock;
-    import std.process : environment;
-    import uniconfig.core.versioninfo : coreName, coreVersion;
     auto p = debugDumpPath();
-    auto s = aboutLine() ~ "\n"
-        ~ coreName ~ " " ~ coreVersion ~ "\n"
-        ~ "time=" ~ Clock.currTime.toISOExtString ~ "\n"
-        ~ "profiles=" ~ bundledProfilesDir() ~ "\n"
-        ~ "catalog-index=" ~ catalogIndexFile() ~ "\n"
-        ~ "registry=" ~ registryFile() ~ "\n"
-        ~ "HOME=" ~ environment.get("HOME", "") ~ "\n"
-        ~ "LOCALAPPDATA set=" ~ (environment.get("LOCALAPPDATA").length ? "yes" : "no") ~ "\n";
-    write(p, s);
+    auto body = appDisplayName ~ " " ~ appVersion ~ " (" ~ buildId() ~ ")\n"
+        ~ "time: " ~ Clock.currTime.toISOExtString ~ "\n"
+        ~ "catalog: " ~ bundledFallbackCatalogDir() ~ "\n"
+        ~ "registry: " ~ registryFile() ~ "\n"
+        ~ "apps: " ~ defaultAppRegistryPath() ~ "\n";
+    write(p, body);
     return p;
 }

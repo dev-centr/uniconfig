@@ -28,8 +28,8 @@ BOM-prefixed UTF-8 is stripped on read.
 
 [cols="1,2"]
 |===
-| Registry | `%LOCALAPPDATA%\UniConfig\registry.sdl`
-| Catalog index | `%LOCALAPPDATA%\UniConfig\catalog-index.sdl`
+| Registry | `%LOCALAPPDATA%\UniConfig\registry.kdl`
+| Catalog index | `%LOCALAPPDATA%\UniConfig\catalog-index.kdl`
 | Debug dump | `%LOCALAPPDATA%\UniConfig\debug-dump.txt`
 | Bundled fallback | `fallback-catalog/` next to the executable
 |===

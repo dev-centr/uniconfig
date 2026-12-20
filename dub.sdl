@@ -1,6 +1,6 @@
 name "uniconfig"
-description "UniConfig Config Panel — schema-driven desktop editor for config files"
-version "0.1.1"
+description "UniConfig Config Panel — schema-driven desktop editor for config files & engine defaults"
+version "0.2.0"
 authors "DevCentr"
 copyright "Copyright © 2026, DevCentr"
 homepage "https://github.com/dev-centr/uniconfig"
@@ -12,47 +12,29 @@ sourcePaths "source"
 importPaths "source"
 copyFiles "fallback-catalog"
 
-dependency "uniconfig-core" path="../uniconfig-core"
+dependency "uniconfig-core" repository="git+https://github.com/dev-centr/uniconfig-core.git" version="93a65883cbf015a284612de52ca42ef8eb00e6bd"
+dependency "configui-binders:configui-dui" repository="git+https://github.com/dev-centr/configui-binders.git" version="2cbc6f44c10c5c0b639ddf5ab6aceb90052fdf8b"
+dependency "dui" version="~>0.1.19"
+dependency "dew" version="~>0.1.21"
+dependency "tgc" version="~>0.2.0"
+dependency "app-essentials" repository="git+https://github.com/dev-centr/app-essentials.git" version="ea359818b357652d000018c0b19161c1534e892d"
 
 configuration "windowed" {
 	targetType "executable"
 	mainSourceFile "source/app.d"
-	versions "ConfigUIWindowed"
-	excludedSourceFiles "source/app_dlangui.d" "source/uniconfig/app/window.d" "source/uniconfig/app/banner.d"
-	dependency "app-essentials" repository="git+https://github.com/dev-centr/app-essentials.git" version="74c87cc6bc6b69d1dab90468a38bf70cbfab9563"
-dependency "configui-dui" path="../configui-binders/dui"
-	dependency "dui" path="../../dlang-supplemental/dui"
-	dependency "dew" path="../../dlang-supplemental/dew"
-	dependency "tgc" version="~>0.2.0"
+	versions "ConfigUIWindowed" "Tgc_default"
 	subConfiguration "dew" "gpu"
-	dependency "glfw-d" version="~>1.1.2"
-	dependency "vello-d" path="../../dlang-supplemental/vello-d"
-	platform "windows" {
-		lflags "/SUBSYSTEM:WINDOWS"
-		lflags "/LIBPATH:$VELLO_BRIDGE_DIR"
-		libs "vello_bridge" "advapi32" "userenv" "ws2_32" "bcrypt" "ntdll" "kernel32" "shell32" "ole32"
-	}
-	platform "posix" {
-		lflags "-L$VELLO_BRIDGE_DIR"
-		libs "vello_bridge" "pthread" "dl" "m"
-	}
+	excludedSourceFiles "source/app_dlangui.d" "source/uniconfig/app/window.d" "source/uniconfig/app/banner.d"
+	lflags "/SUBSYSTEM:WINDOWS" "/ENTRY:wmainCRTStartup" platform="windows-ldc"
+	libs "user32" "gdi32" "advapi32" "shell32" "ole32" "dwmapi" "comdlg32" platform="windows"
+	dependency "glfw-d" version="~>1.1.2" platform="posix"
+	lflags "-L$VELLO_BRIDGE_DIR" platform="posix"
+	libs "vello_bridge" "pthread" "dl" "m" platform="posix"
 }
 
 configuration "application" {
 	targetType "executable"
 	mainSourceFile "source/app.d"
-	excludedSourceFiles "source/app_dlangui.d" "source/uniconfig/app/window.d" "source/uniconfig/app/banner.d"
-	dependency "app-essentials" repository="git+https://github.com/dev-centr/app-essentials.git" version="74c87cc6bc6b69d1dab90468a38bf70cbfab9563"
-dependency "configui-dui" path="../configui-binders/dui"
-	dependency "dui" path="../../dlang-supplemental/dui"
-	dependency "dew" path="../../dlang-supplemental/dew"
-	dependency "tgc" version="~>0.2.0"
-}
-
-configuration "dlangui-legacy" {
-	targetType "executable"
-	mainSourceFile "source/app_dlangui.d"
-	excludedSourceFiles "source/app.d" "source/uniconfig/app/dui_host.d" "source/uniconfig/app/dui_callbacks.d" "source/uniconfig/app/panel_ui.d" "source/uniconfig/app/session.d" "source/uniconfig/app/document_ops.d"
-	dependency "configui-dlangui" path="../configui-binders/dlangui"
-	dependency "dlangui" repository="git+https://github.com/dlang-supplemental/dlangui.git" version="457ffb3c856bedba5fdcf481fc0d787e4c9c1da3"
+	versions "Tgc_default"
+	excludedSourceFiles "source/app_dlangui.d" "source/uniconfig/app/window.d" "source/uniconfig/app/banner.d" "source/uniconfig/app/win32_host.d"
 }

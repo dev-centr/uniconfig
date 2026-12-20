@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-labelledby="ucGlyphTitle ucGlyphDesc">
+  <title id="ucGlyphTitle">UniConfig</title>
+  <desc id="ucGlyphDesc">Interlocking modular configuration cards with crisp stepped notches and recessed slider-rail slots framing a central teal interlocking rail key.</desc>
+  <defs>
+    <linearGradient id="ucGlyphWhiteTop" gradientUnits="userSpaceOnUse" x1="0" y1="14" x2="0" y2="42">
+      <stop offset="0" stop-color="#FAFAFA"/>
+      <stop offset="0.55" stop-color="#F4F4F5"/>
+      <stop offset="1" stop-color="#E4E4E7"/>
+    </linearGradient>
+    <linearGradient id="ucGlyphWhiteBot" gradientUnits="userSpaceOnUse" x1="0" y1="86" x2="0" y2="114">
+      <stop offset="0" stop-color="#F4F4F5"/>
+      <stop offset="1" stop-color="#DBDCE0"/>
+    </linearGradient>
+    <linearGradient id="ucGlyphTeal" gradientUnits="userSpaceOnUse" x1="12" y1="32" x2="116" y2="104">
+      <stop offset="0" stop-color="#2DD4BF"/>
+      <stop offset="0.62" stop-color="#14B8A6"/>
+      <stop offset="1" stop-color="#0F766E"/>
+    </linearGradient>
+    <clipPath id="ucGlyphTopClip">
+      <path fill-rule="evenodd" d="M12 21 A7 7 0 0 1 19 14 H109 A7 7 0 0 1 116 21 V39 A3 3 0 0 1 113 42 H96 V30 H60 V42 H15 A3 3 0 0 1 12 39 Z M25 22 H47 A3 3 0 0 1 50 25 V31 A3 3 0 0 1 47 34 H25 A3 3 0 0 1 22 31 V25 A3 3 0 0 1 25 22 Z"/>
+    </clipPath>
+    <clipPath id="ucGlyphBotClip">
+      <path fill-rule="evenodd" d="M116 107 A7 7 0 0 1 109 114 H19 A7 7 0 0 1 12 107 V89 A3 3 0 0 1 15 86 H32 V98 H68 V86 H113 A3 3 0 0 1 116 89 Z M103 106 H81 A3 3 0 0 1 78 103 V97 A3 3 0 0 1 81 94 H103 A3 3 0 0 1 106 97 V103 A3 3 0 0 1 103 106 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- Upper modular config card with stepped bay and recessed rail slot -->
+  <path fill="url(#ucGlyphWhiteTop)" fill-rule="evenodd" d="M12 21 A7 7 0 0 1 19 14 H109 A7 7 0 0 1 116 21 V39 A3 3 0 0 1 113 42 H96 V30 H60 V42 H15 A3 3 0 0 1 12 39 Z M25 22 H47 A3 3 0 0 1 50 25 V31 A3 3 0 0 1 47 34 H25 A3 3 0 0 1 22 31 V25 A3 3 0 0 1 25 22 Z"/>
+  <path fill="none" stroke="#8E96A4" stroke-width="2.5" clip-path="url(#ucGlyphTopClip)" d="M12 21 A7 7 0 0 1 19 14 H109 A7 7 0 0 1 116 21 V39 A3 3 0 0 1 113 42 H96 V30 H60 V42 H15 A3 3 0 0 1 12 39 Z M25 22 H47 A3 3 0 0 1 50 25 V31 A3 3 0 0 1 47 34 H25 A3 3 0 0 1 22 31 V25 A3 3 0 0 1 25 22 Z"/>
+
+  <!-- Central interlocking teal slider-rail key -->
+  <path fill="url(#ucGlyphTeal)" d="M12 53 A3 3 0 0 1 15 50 H68 V38 H88 V50 H113 A3 3 0 0 1 116 53 V75 A3 3 0 0 1 113 78 H60 V90 H40 V78 H15 A3 3 0 0 1 12 75 Z"/>
+
+  <!-- Lower modular config card (180-degree rotational mirror) -->
+  <path fill="url(#ucGlyphWhiteBot)" fill-rule="evenodd" d="M116 107 A7 7 0 0 1 109 114 H19 A7 7 0 0 1 12 107 V89 A3 3 0 0 1 15 86 H32 V98 H68 V86 H113 A3 3 0 0 1 116 89 Z M103 106 H81 A3 3 0 0 1 78 103 V97 A3 3 0 0 1 81 94 H103 A3 3 0 0 1 106 97 V103 A3 3 0 0 1 103 106 Z"/>
+  <path fill="none" stroke="#8E96A4" stroke-width="2.5" clip-path="url(#ucGlyphBotClip)" d="M116 107 A7 7 0 0 1 109 114 H19 A7 7 0 0 1 12 107 V89 A3 3 0 0 1 15 86 H32 V98 H68 V86 H113 A3 3 0 0 1 116 89 Z M103 106 H81 A3 3 0 0 1 78 103 V97 A3 3 0 0 1 81 94 H103 A3 3 0 0 1 106 97 V103 A3 3 0 0 1 103 106 Z"/>
+</svg>

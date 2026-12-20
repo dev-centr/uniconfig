@@ -23,5 +23,7 @@
 !.github/**
 !packaging/
 !packaging/**
+!skills/
+!skills/**
 !/.editorconfig
 !/.gitattributes

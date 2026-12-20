@@ -10,13 +10,13 @@ Apps that use UniConfig ship a **vocabulary catalog** in their own repository â€
 ----
 MyApp/
   uniconfig/
-    catalog.sdl
+    catalog.kdl
     settings.schema.json
 ----
 
-`catalog.sdl` maps filename globs onto JSON Schema files:
+`catalog.kdl` maps filename globs onto JSON Schema files:
 
-[source,sdl]
+[source,kdl]
 ----
 profile "com.mycompany.myapp/settings" {
     title "MyApp settings"
@@ -41,7 +41,7 @@ void main()
 {
     registerCatalogSource(
         "com.mycompany.myapp",
-        "/path/to/uniconfig/catalog.sdl",
+        "/path/to/uniconfig/catalog.kdl",
         CatalogRegistration(
             registeredBy: "MyApp/1.2.0",
             repositoryUrl: "https://github.com/mycompany/myapp"
@@ -52,8 +52,8 @@ void main()
 
 Registration writes a pointer into the user-local index:
 
-* Windows: `%LOCALAPPDATA%\UniConfig\catalog-index.sdl`
-* Unix: `$XDG_CONFIG_HOME/uniconfig/catalog-index.sdl`
+* Windows: `%LOCALAPPDATA%\UniConfig\catalog-index.kdl`
+* Unix: `$XDG_CONFIG_HOME/uniconfig/catalog-index.kdl`
 
 ConfigUI reads that index **when a file is opened**, loads the matching catalog, and lazy-loads the schema. Missing catalogs (uninstalled apps) are pruned automatically.
 
@@ -71,7 +71,7 @@ CLI equivalent:
 [source,powershell]
 ----
 uniconfig register-catalog --id com.mycompany.myapp `
-  --catalog "C:\Program Files\MyApp\uniconfig\catalog.sdl" `
+  --catalog "C:\Program Files\MyApp\uniconfig\catalog.kdl" `
   --repository https://github.com/mycompany/myapp `
   --registered-by "MyApp/1.2.0"
 ----

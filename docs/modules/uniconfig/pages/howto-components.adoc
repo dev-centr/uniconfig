@@ -39,7 +39,7 @@ link:https://github.com/dev-centr/configui-binders[configui-binders] monorepo:
 | `configui-qt` | Qt 6 — stub
 | `configui-gtk` | GTK 4 — stub
 | `configui-avalonia` | .NET Avalonia — stub
-| `@dev-centr/configui-web` | TypeScript types + Solid `ConfigForm`; use from Next via a client component (no separate Next package)
+| `@devcentr/configui-web` | TypeScript types + Solid `ConfigForm`; use from Next via a client component (no separate Next package)
 |===
 
 Each binder walks `flattenFormRows(doc.merged)` and maps `FormControlKind` to native widgets.

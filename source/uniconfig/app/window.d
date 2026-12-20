@@ -183,7 +183,7 @@ class PanelHost : AppFrame
         auto dlg = new FileDialog(UIString.fromRaw(mustExist ? "Open config"d : "Save config as"d),
                 window, null, flags);
         dlg.addFilter(FileFilterEntry(UIString.fromRaw("Config files"d),
-                "*.json;*.json5;*.yml;*.yaml;*.toml;*.ini;*.cfg;*.sdl;*.tfvars;*.hcl"));
+                "*.json;*.json5;*.yml;*.yaml;*.toml;*.ini;*.cfg;*.kdl;*.sdl;*.tfvars;*.hcl"));
         dlg.addFilter(FileFilterEntry(UIString.fromRaw("All files"d), "*.*"));
         dlg.dialogResult = delegate(Dialog dlo, const Action result) {
             if (result.id == ACTION_OPEN.id || result.id == ACTION_SAVE.id || result.id == ACTION_OK.id)

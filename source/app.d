@@ -1,10 +1,10 @@
 module app;
 
-import uniconfig.app.cli;
-import uniconfig.app.session;
-import uniconfig.app.dui_host;
-import uniconfig.app.document_ops;
 import std.file : exists;
+import uniconfig.app.cli;
+import uniconfig.app.document_ops;
+import uniconfig.app.dui_host;
+import uniconfig.app.session;
 
 int main(string[] args)
 {
@@ -17,8 +17,6 @@ int main(string[] args)
     initPanelSession(session, openPath);
     if (openPath.length && exists(openPath))
         loadDocumentPath(session, openPath);
-    else if (session.registry.files.length && exists(session.registry.files[0].path))
-        loadDocumentPath(session, session.registry.files[0].path);
 
     version (ConfigUIWindowed)
         runWindowedPanel(session);

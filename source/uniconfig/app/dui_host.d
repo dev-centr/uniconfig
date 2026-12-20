@@ -1,247 +1,167 @@
 module uniconfig.app.dui_host;
 
-import std.stdio;
 import dew;
 import dui;
-import uniconfig.app.session;
-import uniconfig.app.panel_ui;
+import dui.theme : ThemeMode;
+import std.stdio;
+import uniconfig.app.document_ops : loadDocumentPath, openDuiEngineConfigurator;
 import uniconfig.app.dui_callbacks : safeBuilder;
+import uniconfig.app.panel_ui;
+import uniconfig.app.session;
 import uniconfig.app.versioninfo;
+import uniconfig.core : ConfigFileWatcher;
 
-void bindSessionStates(ref DuiApp app, ref PanelSession s) @safe
+void bindSessionStates(ref DuiApp app, ref PanelSession s) @trusted
 {
     app.bind(s.tick);
     app.bind(s.status);
     app.bind(s.pathInput);
+    app.bind(s.homeSearch);
+    app.bind(s.editorSearch);
     app.bind(s.updAutoCheck);
     app.bind(s.updVerboseLogs);
     app.bind(s.updFeedback);
     ensurePanelEssentials(s);
 }
 
-/// One SoftwareBackend frame — CI smoke without GLFW/Vello.
-void runHeadlessPanel(ref PanelSession s) @safe
+/// One SoftwareBackend frame — CI smoke without GUI window.
+void runHeadlessPanel(ref PanelSession s) @trusted
 {
     DuiApp app;
+    app.theme.reset(s.isDark ? ThemeMode.dark : ThemeMode.light);
     bindSessionStates(app, s);
-    app.init(safeBuilder((ref UiBuilder ui) { return buildPanelRoot(s); }), new SoftwareBackend(1100, 720));
-    app.dew.resize(1100, 720);
+    app.init(safeBuilder((ref UiBuilder ui) { return buildPanelRoot(s, app, null); }), new SoftwareBackend(1120, 760));
+    app.dew.resize(1120, 760);
     app.frame();
-    writeln("headless OK; registry=", s.registry.files.length);
+    writeln("headless OK; apps=", s.apps.length, " registry=", s.registry.files.length);
 }
 
-version (ConfigUIWindowed)
+/// Run UniConfig UI: native Win32 DX12 Vello + GDI fallback on Windows; event-driven GLFW on POSIX.
+void runWindowedPanel(ref PanelSession s) @trusted
 {
-    import glfw3.api;
-
     version (Windows)
     {
-        import core.sys.windows.windows;
-        extern (C) HWND glfwGetWin32Window(GLFWwindow* window);
-    }
-    else version (linux)
-    {
-        extern (C) void* glfwGetX11Display();
-        extern (C) ulong glfwGetX11Window(GLFWwindow* window);
-    }
-
-    bool attachVelloBackend(VelloRenderBackend gpu, GLFWwindow* window, uint w, uint h) @trusted
-    {
-        version (Windows)
-        {
-            HWND hwnd = glfwGetWin32Window(window);
-            HINSTANCE hinstance = GetModuleHandleA(null);
-            gpu.attach(cast(void*) hwnd, cast(void*) hinstance, w, h);
-            return gpu.attached;
-        }
-        else version (linux)
-        {
-            auto xDisp = glfwGetX11Display();
-            auto xWin = glfwGetX11Window(window);
-            if (xDisp !is null && xWin != 0)
-            {
-                gpu.attachX11(xDisp, xWin, 0, w, h);
-                return gpu.attached;
-            }
-            return false;
-        }
-        else
-            return false;
-    }
-
-    void runWindowedPanel(ref PanelSession s) @trusted
-    {
-        if (!glfwInit())
-        {
-            stderr.writeln("glfwInit failed");
-            return;
-        }
-        scope (exit)
-            glfwTerminate();
-
-        glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
-        enum int winW = 1100;
-        enum int winH = 720;
-        auto window = glfwCreateWindow(winW, winH, appDisplayName.ptr, null, null);
-        if (window is null)
-        {
-            stderr.writeln("glfwCreateWindow failed");
-            return;
-        }
-        scope (exit)
-            glfwDestroyWindow(window);
-
-        auto gpu = new VelloRenderBackend();
-        if (!attachVelloBackend(gpu, window, winW, winH))
-        {
-            stderr.writeln("Vello attach failed (GPU surface unavailable on this platform).");
-            return;
-        }
-        scope (exit)
-            gpu.shutdown();
+        import uniconfig.app.win32_host : browseOpenConfigFile, Win32AppHost;
 
         DuiApp app;
+        app.theme.reset(s.isDark ? ThemeMode.dark : ThemeMode.light);
         bindSessionStates(app, s);
-        app.init(safeBuilder((ref UiBuilder ui) { return buildPanelRoot(s); }), gpu);
-
-        extern (C) void scaleThunk(void* win, float* sx, float* sy) nothrow @nogc
+        auto host = new Win32AppHost(&app);
+        auto sPtr = &s;
+        s.onBrowseFile = (string cur, string title) @trusted => browseOpenConfigFile(cur, title);
+        s.requestUiRebuild = () @trusted {
+            app.requestRebuild();
+            host.invalidate();
+        };
+        auto onToggleTheme = (bool dark) @trusted {
+            sPtr.isDark = dark;
+            app.theme.setMode(dark ? ThemeMode.dark : ThemeMode.light, 150f);
+            host.syncBg(app.theme.current.colors.windowBackground);
+            app.requestRebuild();
+            host.invalidate();
+        };
+        app.init((ref UiBuilder ui) @trusted => buildPanelRoot(*sPtr, app, onToggleTheme));
+        if (!host.create(appDisplayName, 1140, 780, true))
         {
-            glfwGetWindowContentScale(cast(GLFWwindow*) win, sx, sy);
-        }
-
-        {
-            int fbW, fbH;
-            glfwGetFramebufferSize(window, &fbW, &fbH);
-            auto scale = contentScaleFromGlfw(cast(void*) window, cast(GlfwContentScaleFn) &scaleThunk);
-            app.dew.syncFromFramebuffer(fbW, fbH, scale);
-        }
-        app.frame();
-
-        bool mouseWasDown;
-        while (!glfwWindowShouldClose(window))
-        {
-            glfwPollEvents();
-            int fbW, fbH;
-            glfwGetFramebufferSize(window, &fbW, &fbH);
-            float sx, sy;
-            glfwGetWindowContentScale(window, &sx, &sy);
-            app.dew.syncFromFramebuffer(fbW, fbH, ScaleFactor(sx, sy));
-
-            double mx, my;
-            glfwGetCursorPos(window, &mx, &my);
-            const down = glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS;
-            if (down != mouseWasDown)
-            {
-                PointerEvent ev;
-                ev.x = cast(float) mx;
-                ev.y = cast(float) my;
-                ev.kind = PointerKind.Mouse;
-                ev.phase = down ? PointerPhase.Down : PointerPhase.Up;
-                ev.button = PointerButton.Left;
-                ev.pressed = down;
-                ev.primary = true;
-                app.pointer(ev);
-                app.requestRebuild();
-            }
-            else if (down)
-            {
-                PointerEvent ev;
-                ev.x = cast(float) mx;
-                ev.y = cast(float) my;
-                ev.kind = PointerKind.Mouse;
-                ev.phase = PointerPhase.Move;
-                ev.button = PointerButton.Left;
-                ev.pressed = true;
-                ev.primary = true;
-                app.pointer(ev);
-            }
-            mouseWasDown = down;
-
-            pollWindowKeys(app, s, window);
-            app.frame();
-        }
-    }
-
-    void pollWindowKeys(ref DuiApp app, ref PanelSession s, GLFWwindow* window) @trusted
-    {
-        void edge(string key, int gk)
-        {
-            static bool[512] was;
-            const down = glfwGetKey(window, gk) == GLFW_PRESS;
-            const idx = gk & 511;
-            if (down && !was[idx])
-            {
-                KeyEvent ev;
-                ev.key = key;
-                ev.phase = KeyPhase.Down;
-                ev.ctrl = glfwGetKey(window, GLFW_KEY_LEFT_CONTROL) == GLFW_PRESS
-                    || glfwGetKey(window, GLFW_KEY_RIGHT_CONTROL) == GLFW_PRESS;
-                ev.shift = glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS
-                    || glfwGetKey(window, GLFW_KEY_RIGHT_SHIFT) == GLFW_PRESS;
-                app.key(ev);
-                app.requestRebuild();
-            }
-            was[idx] = down;
-        }
-
-        edge("Backspace", GLFW_KEY_BACKSPACE);
-        edge("Enter", GLFW_KEY_ENTER);
-        edge("Tab", GLFW_KEY_TAB);
-        edge("s", GLFW_KEY_S);
-
-        static bool saveWas;
-        const ctrlDown = glfwGetKey(window, GLFW_KEY_LEFT_CONTROL) == GLFW_PRESS
-            || glfwGetKey(window, GLFW_KEY_RIGHT_CONTROL) == GLFW_PRESS;
-        const sDown = glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS;
-        if (ctrlDown && sDown && !saveWas)
-        {
-            import uniconfig.app.document_ops : saveDocumentCurrent;
-            saveDocumentCurrent(s);
-        }
-        saveWas = ctrlDown && sDown;
-
-        if (ctrlDown)
+            stderr.writeln("Failed to create UniConfig window.");
             return;
+        }
 
-        foreach (int code; 'A' .. 'Z' + 1)
-        {
-            auto gk = GLFW_KEY_A + (code - 'A');
-            static bool[26] letterWas;
-            const i = code - 'A';
-            const down = glfwGetKey(window, gk) == GLFW_PRESS;
-            if (down && !letterWas[i])
-            {
-                const shift = glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS
-                    || glfwGetKey(window, GLFW_KEY_RIGHT_SHIFT) == GLFW_PRESS;
-                char ch = cast(char)(shift ? code : code + 32);
-                KeyEvent ev;
-                ev.key = [ch].idup;
-                ev.phase = KeyPhase.Down;
-                app.key(ev);
+        // Kernel-event OS file watcher for zero-polling hot reload of engine defaults & open config.
+        s.watcher = new ConfigFileWatcher((string changed) @trusted {
+            host.post(() @trusted {
+                if (sPtr.doc.path.length && changed == sPtr.doc.path)
+                {
+                    if (sPtr.editingDuiDefaults)
+                        openDuiEngineConfigurator(*sPtr);
+                    else
+                        loadDocumentPath(*sPtr, sPtr.doc.path);
+                    sPtr.status = "Reloaded external change";
+                }
+                loadAndApplyDuiEngineDefaults(app);
                 app.requestRebuild();
-            }
-            letterWas[i] = down;
-        }
+            });
+        });
+        import dui.engine_defaults : defaultDuiEngineDefaultsPath;
+        s.watcher.watchFile(defaultDuiEngineDefaultsPath());
+        if (s.doc.path.length)
+            s.watcher.watchFile(s.doc.path);
+        s.watcher.start();
+        scope (exit)
         {
-            static bool spaceWas;
-            const down = glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS;
-            if (down && !spaceWas)
-            {
-                KeyEvent ev;
-                ev.key = " ";
-                ev.phase = KeyPhase.Down;
-                app.key(ev);
-                app.requestRebuild();
-            }
-            spaceWas = down;
+            if (s.watcher !is null)
+                s.watcher.stop();
         }
+
+        host.runMessageLoop();
     }
-}
-else
-{
-    void runWindowedPanel(ref PanelSession s) @trusted
+    else
     {
-        stderr.writeln("Build with -c windowed for the GLFW UI.");
-        runHeadlessPanel(s);
+        version (ConfigUIWindowed)
+        {
+            import glfw3.api;
+
+            if (!glfwInit())
+            {
+                stderr.writeln("glfwInit failed");
+                return;
+            }
+            scope (exit) glfwTerminate();
+
+            glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
+            enum int winW = 1140;
+            enum int winH = 780;
+            auto window = glfwCreateWindow(winW, winH, appDisplayName.ptr, null, null);
+            if (window is null)
+            {
+                stderr.writeln("glfwCreateWindow failed");
+                return;
+            }
+            scope (exit) glfwDestroyWindow(window);
+
+            auto gpu = new VelloRenderBackend();
+            scope (exit) gpu.shutdown();
+
+            DuiApp app;
+            app.theme.reset(s.isDark ? ThemeMode.dark : ThemeMode.light);
+            bindSessionStates(app, s);
+            loadAndApplyDuiEngineDefaults(app);
+            auto sPtr = &s;
+            app.init(safeBuilder((ref UiBuilder ui) { return buildPanelRoot(*sPtr, app, null); }), gpu);
+            bool mouseWasDown;
+            while (!glfwWindowShouldClose(window))
+            {
+                // Event-driven wait (zero 100% CPU busy-spin).
+                glfwWaitEventsTimeout(0.05);
+                int fbW, fbH;
+                glfwGetFramebufferSize(window, &fbW, &fbH);
+                float sx = 1, sy = 1;
+                glfwGetWindowContentScale(window, &sx, &sy);
+                if (sx <= 0) sx = 1;
+                if (sy <= 0) sy = 1;
+                app.dew.syncFromFramebuffer(fbW, fbH, ScaleFactor(sx, sy));
+
+                double mx, my;
+                glfwGetCursorPos(window, &mx, &my);
+                const float lx = cast(float) mx / sx;
+                const float ly = cast(float) my / sy;
+                const down = glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS;
+                if (down != mouseWasDown)
+                {
+                    app.pointer(down ? mouseDown(lx, ly) : mouseUp(lx, ly));
+                    app.requestRebuild();
+                }
+                else if (down)
+                {
+                    app.pointer(mouseMove(lx, ly, true));
+                }
+                mouseWasDown = down;
+                app.frame();
+            }
+        }
+        else
+        {
+            runHeadlessPanel(s);
+        }
     }
 }
