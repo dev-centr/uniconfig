@@ -7,6 +7,7 @@
 module uniconfig.app.win32_host;
 
 version (Windows):
+version (ConfigUIWindowed):
 
 import core.sys.windows.windows;
 import dew;
@@ -40,19 +41,10 @@ private enum UINT RDW_NOERASE_ = 0x0020;
 private enum UINT RDW_UPDATENOW_ = 0x0100;
 
 private extern (Windows) int AddFontResourceExW(LPCWSTR, DWORD, PVOID) nothrow @nogc;
-private extern (Windows) BOOL AttachConsole(DWORD) nothrow @nogc;
 private extern (Windows) HRESULT DwmSetWindowAttribute(HWND, DWORD, LPCVOID, DWORD) nothrow @nogc;
 private extern (Windows) UINT GetDpiForWindow(HWND) nothrow @nogc;
 private extern (Windows) BOOL SetProcessDpiAwarenessContext(void*) nothrow @nogc;
 private extern (Windows) BOOL RedrawWindow(HWND, const(RECT)*, HRGN, UINT) nothrow @nogc;
-private extern (Windows) DWORD GetTickCount_() nothrow @nogc;
-
-/// Attach to parent console when invoked with CLI args from a terminal (never pops a new window).
-void attachParentConsoleForCli() @trusted nothrow
-{
-    enum DWORD ATTACH_PARENT_PROCESS_ = 0xFFFFFFFF;
-    AttachConsole(ATTACH_PARENT_PROCESS_);
-}
 
 private __gshared bool gFontsLoaded;
 private __gshared HDC gMeasureDc;

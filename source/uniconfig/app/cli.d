@@ -12,6 +12,34 @@ import uniconfig.app.session;
 import uniconfig.app.versioninfo;
 import uniconfig.core;
 
+private void attachParentConsoleForCli() @trusted nothrow
+{
+    version (Windows)
+    {
+        version (ConfigUIWindowed)
+        {
+            import core.sys.windows.windows : AttachConsole, ATTACH_PARENT_PROCESS,
+                GetStdHandle, INVALID_HANDLE_VALUE, STD_OUTPUT_HANDLE;
+            import std.stdio : stderr, stdin, stdout;
+
+            auto outH = GetStdHandle(STD_OUTPUT_HANDLE);
+            if (outH !is null && outH != INVALID_HANDLE_VALUE)
+                return; // redirected (pipe/file) or already has a console
+            if (!AttachConsole(ATTACH_PARENT_PROCESS))
+                return;
+            try
+            {
+                stdout.reopen("CONOUT$", "w");
+                stderr.reopen("CONOUT$", "w");
+                stdin.reopen("CONIN$", "r");
+            }
+            catch (Exception)
+            {
+            }
+        }
+    }
+}
+
 /// Returns true if the process should exit without opening a window.
 bool runCli(string[] args, out int exitCode, out string openPath)
 {
@@ -28,16 +56,12 @@ bool runCli(string[] args, out int exitCode, out string openPath)
     if (!rest.length)
         return false;
 
-    version (Windows)
-    {
-        import uniconfig.app.win32_host : attachParentConsoleForCli;
-        if (rest[0].startsWith("-") || rest[0] == "apps" || rest[0] == "list"
-            || rest[0] == "dump" || rest[0] == "validate" || rest[0] == "get"
-            || rest[0] == "set" || rest[0] == "register-app" || rest[0] == "unregister-app"
-            || rest[0] == "register-catalog" || rest[0] == "unregister-catalog"
-            || rest[0] == "debug-dump")
-            attachParentConsoleForCli();
-    }
+    if (rest[0].startsWith("-") || rest[0] == "apps" || rest[0] == "list"
+        || rest[0] == "dump" || rest[0] == "validate" || rest[0] == "get"
+        || rest[0] == "set" || rest[0] == "register-app" || rest[0] == "unregister-app"
+        || rest[0] == "register-catalog" || rest[0] == "unregister-catalog"
+        || rest[0] == "debug-dump")
+        attachParentConsoleForCli();
 
     if (rest[0] == "--version" || rest[0] == "-V")
     {
@@ -367,13 +391,13 @@ private int runSelfTest()
 
 private int dumpShots(string outDir)
 {
-    version (Windows)
+    import uniconfig.app.dui_host : bindSessionStates, renderOffscreenPanelPng, supportsOffscreenShots;
+
+    static if (supportsOffscreenShots)
     {
         import dew : UiBuilder;
         import dui : DuiApp, ThemeMode;
-        import uniconfig.app.dui_host : bindSessionStates;
         import uniconfig.app.panel_ui : buildPanelRoot;
-        import uniconfig.app.win32_host : renderOffscreenPng;
 
         if (!exists(outDir))
             mkdirRecurse(outDir);
@@ -389,7 +413,7 @@ private int dumpShots(string outDir)
             s.isDark = dark;
             app.theme.reset(dark ? ThemeMode.dark : ThemeMode.light);
             const p = buildPath(outDir, name);
-            if (renderOffscreenPng(app, 1140, 780, p))
+            if (renderOffscreenPanelPng(app, 1140, 780, p))
                 writeln("shot: ", p);
         }
 
@@ -404,7 +428,7 @@ private int dumpShots(string outDir)
     }
     else
     {
-        stderr.writeln("--dump-shots is only implemented on Windows");
+        stderr.writeln("--dump-shots requires a Windows windowed build (dub build --config=windowed)");
         return 1;
     }
 }
