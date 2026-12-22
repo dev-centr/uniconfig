@@ -13,7 +13,7 @@ importPaths "source"
 copyFiles "fallback-catalog"
 
 dependency "uniconfig-core" repository="git+https://github.com/dev-centr/uniconfig-core.git" version="3c3641c26f08372ad6602314bf6309a79696ef55"
-dependency "configui-binders:configui-dui" repository="git+https://github.com/dev-centr/configui-binders.git" version="2cbc6f44c10c5c0b639ddf5ab6aceb90052fdf8b"
+dependency "configui-binders:configui-dui" repository="git+https://github.com/dev-centr/configui-binders.git" version="bdcd3fb6cc6f61b049e390f91e0217c3eb23d584"
 dependency "dui" version="~>0.1.19"
 dependency "dew" version="~>0.1.21"
 dependency "tgc" version="~>0.2.0"
