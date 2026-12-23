@@ -485,7 +485,12 @@ final class Win32AppHost
     {
         if (hwnd is null || app is null)
             return;
-        const bool need = app.hasActiveAnimations();
+        bool need = false;
+        try
+            need = app.hasActiveAnimations();
+        catch (Exception)
+        {
+        }
         if (need && !animActive)
         {
             SetTimer(hwnd, TIMER_ANIM, 8, null);
