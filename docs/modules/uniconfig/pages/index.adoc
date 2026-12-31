@@ -1,6 +1,7 @@
 = UniConfig Config Panel
 :description: Schema-driven settings UI for config files — ConfigUI app plus UniConfig engine.
 :navtitle: Introduction
+:page-aliases: home::tools/uniconfig.adoc
 
 **ConfigUI** (binary `uniconfig`) opens ordinary config files — INI, YAML, TOML, SDLang, JSON, `tfvars` — and shows the same settings widgets every time: labels, enums, toggles, descriptions, and **fields the author never wrote**.
 
@@ -24,6 +25,7 @@ Bundled `fallback-catalog/` beside the executable covers Git, DUB, Terraform, an
 == Get it
 
 * Releases: link:https://github.com/dev-centr/uniconfig/releases[GitHub Releases]
+* App repo: link:https://github.com/dev-centr/uniconfig[dev-centr/uniconfig]
 * Engine: link:https://github.com/dev-centr/uniconfig-core[uniconfig-core]
 
 [source,powershell]
@@ -47,5 +49,5 @@ uniconfig dump .\fixtures\sample.gitconfig
 
 == Related
 
-* Portal: xref:home::tools/uniconfig.adoc[UniConfig (portal)]
+* Catalog: link:https://devcentr.org/apps/products[Apps / Products]
 * dlangui fork / Vello: xref:home::tools/dlangui.adoc[dlangui]
