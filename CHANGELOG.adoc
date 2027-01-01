@@ -2,6 +2,10 @@
 
 Functional notes for the desktop app. Library details: https://github.com/dev-centr/uniconfig-core
 
+== 2026-12-31 — Depend on dui 0.8.15 and dew 0.1.31
+
+* Bumped the DUB pins to `dui` `~>0.8.15` and `dew` `~>0.1.31`.
+
 == 2026-12-31 — Profile catalogs for hidden and deprecated keys
 
 * Profiles point at a lifecycle index that records hidden, deprecated, and expired keys with stage and support window.

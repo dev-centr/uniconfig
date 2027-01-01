@@ -14,8 +14,8 @@ copyFiles "fallback-catalog"
 
 dependency "uniconfig-core" repository="git+https://github.com/dev-centr/uniconfig-core.git" version="56cb9243f41e7947552e5e981222b413599be003"
 dependency "configui-binders:configui-dui" repository="git+https://github.com/dev-centr/configui-binders.git" version="b7ff1cf01869629b483de13c72ce49933337aeb3"
-dependency "dui" version="~>0.8.4"
-dependency "dew" version="~>0.1.27"
+dependency "dui" version="~>0.8.15"
+dependency "dew" version="~>0.1.31"
 dependency "tgc" version="~>0.2.0"
 dependency "app-essentials" version="~>0.2.0"
 
