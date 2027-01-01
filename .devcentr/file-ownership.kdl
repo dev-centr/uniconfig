@@ -1,0 +1,33 @@
+catalog "file-ownership" version "1" {
+  owner "dev-centr/uniconfig" {
+    repository "https://github.com/dev-centr/uniconfig"
+    file "fallback-catalog/catalog.kdl" {
+      scope sole
+      role "Bundled UniConfig profiles for third-party tools that have not shipped their own vocabulary."
+    }
+    file "fallback-catalog/discover.kdl" {
+      scope sole
+      role "PATH-gated discovery of machine configs for the UniConfig catalog tree."
+    }
+    file "fallback-catalog/npmrc.schema.json" {
+      scope sole
+      role "In-house npmrc vocabulary until npm publishes a UniConfig spec."
+      uniconfig-profile "npmrc"
+    }
+    file "fallback-catalog/pnpm-rc.schema.json" {
+      scope sole
+      role "In-house pnpm rc vocabulary until pnpm publishes a UniConfig spec."
+      uniconfig-profile "pnpm-rc"
+    }
+    file "fallback-catalog/pnpm-config.schema.json" {
+      scope sole
+      role "In-house pnpm YAML vocabulary until pnpm publishes a UniConfig spec."
+      uniconfig-profile "pnpm-config"
+    }
+    file "fallback-catalog/bunfig.schema.json" {
+      scope sole
+      role "In-house bunfig vocabulary until Bun publishes a UniConfig spec."
+      uniconfig-profile "bunfig"
+    }
+  }
+}

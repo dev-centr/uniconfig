@@ -21,6 +21,8 @@
 !assets/**
 !.github/
 !.github/**
+!.devcentr/
+!.devcentr/**
 !packaging/
 !packaging/**
 !skills/

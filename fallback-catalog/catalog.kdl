@@ -34,3 +34,47 @@ profile uniconfig-settings {
     schema uniconfig-settings.schema.json
     description "UniConfig Config Panel own settings"
 }
+profile npmrc {
+    title "npm config"
+    glob .npmrc
+    glob *.npmrc
+    format ini
+    schema npmrc.schema.json
+    description "npm user and project settings"
+}
+profile pnpm-rc {
+    title "pnpm rc"
+    glob rc
+    format ini
+    schema pnpm-rc.schema.json
+    description "Legacy pnpm INI settings"
+}
+profile pnpm-auth {
+    title "pnpm auth"
+    glob auth.ini
+    format ini
+    schema npmrc.schema.json
+    description "pnpm registry credentials and TLS files"
+}
+profile pnpm-config {
+    title "pnpm global config"
+    glob config.yaml
+    format yaml
+    schema pnpm-config.schema.json
+    description "pnpm machine-level settings"
+}
+profile pnpm-workspace {
+    title "pnpm workspace"
+    glob pnpm-workspace.yaml
+    format yaml
+    schema pnpm-config.schema.json
+    description "pnpm project and workspace settings"
+}
+profile bunfig {
+    title "Bun config"
+    glob bunfig.toml
+    glob .bunfig.toml
+    format toml
+    schema bunfig.schema.json
+    description "Bun runtime, install, and test settings"
+}

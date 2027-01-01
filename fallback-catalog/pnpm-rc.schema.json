@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "title": "pnpm rc",
+  "type": "object",
+  "additionalProperties": true,
+  "properties": {
+    "node-linker": {
+      "type": "string",
+      "title": "Node linker",
+      "enum": ["isolated", "hoisted", "pnp"],
+      "description": "How pnpm lays out node_modules",
+      "x-uniconfig-group": "Layout"
+    },
+    "shamefully-hoist": {
+      "type": "boolean",
+      "title": "Shamefully hoist",
+      "default": false,
+      "x-uniconfig-group": "Layout"
+    },
+    "auto-install-peers": {
+      "type": "boolean",
+      "title": "Auto-install peers",
+      "default": true,
+      "x-uniconfig-group": "Install"
+    },
+    "strict-peer-dependencies": {
+      "type": "boolean",
+      "title": "Strict peer dependencies",
+      "default": false,
+      "x-uniconfig-group": "Install"
+    },
+    "frozen-lockfile": {
+      "type": "boolean",
+      "title": "Frozen lockfile",
+      "default": false,
+      "x-uniconfig-group": "Install"
+    },
+    "ignore-scripts": {
+      "type": "boolean",
+      "title": "Ignore scripts",
+      "default": false,
+      "x-uniconfig-group": "Build"
+    },
+    "strict-dep-builds": {
+      "type": "boolean",
+      "title": "Strict dep builds",
+      "description": "Fail install when dependencies have unreviewed build scripts",
+      "x-uniconfig-group": "Build"
+    },
+    "dangerously-allow-all-builds": {
+      "type": "boolean",
+      "title": "Allow all builds",
+      "default": false,
+      "x-uniconfig-group": "Build"
+    },
+    "store-dir": {
+      "type": "string",
+      "title": "Store directory",
+      "x-uniconfig-widget": "path",
+      "x-uniconfig-group": "Store"
+    },
+    "registry": {
+      "type": "string",
+      "title": "Registry",
+      "x-uniconfig-group": "Registry"
+    }
+  }
+}

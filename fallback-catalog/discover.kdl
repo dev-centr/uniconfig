@@ -1,0 +1,115 @@
+// In-house UniConfig specs for tools that never shipped a settings UI.
+// ownership fallback means DevCentr maintains the spec until upstream claims it.
+
+tool "git" {
+    title "Git"
+    command "git"
+    surface "cli"
+    category "cli"
+    ownership "fallback"
+    repository "https://github.com/git/git"
+    claim-url "https://github.com/git/git"
+    description "User Git identity and core defaults"
+    config "user" {
+        title "User Git config"
+        path "%USERPROFILE%/.gitconfig"
+        path "$HOME/.gitconfig"
+        profile "gitconfig"
+        create true
+    }
+}
+
+tool "npm" {
+    title "npm"
+    command "npm"
+    surface "cli"
+    category "cli"
+    ownership "fallback"
+    repository "https://github.com/npm/cli"
+    claim-url "https://github.com/npm/cli/issues/new"
+    description "npm registry, install, and publish defaults"
+    config "user" {
+        title "User .npmrc"
+        path "%USERPROFILE%/.npmrc"
+        path "$HOME/.npmrc"
+        profile "npmrc"
+        create true
+    }
+}
+
+tool "pnpm" {
+    title "pnpm"
+    command "pnpm"
+    surface "cli"
+    category "cli"
+    ownership "fallback"
+    repository "https://github.com/pnpm/pnpm"
+    claim-url "https://github.com/pnpm/pnpm/issues/new"
+    description "pnpm store, linker, and auth files"
+    config "legacy-rc" {
+        title "pnpm rc"
+        path "%LOCALAPPDATA%/pnpm/config/rc"
+        path "$HOME/.config/pnpm/rc"
+        profile "pnpm-rc"
+        create false
+    }
+    config "auth" {
+        title "pnpm auth.ini"
+        path "%PNPM_CONFIG_HOME%/auth.ini"
+        path "%LOCALAPPDATA%/pnpm/config/auth.ini"
+        path "$HOME/.config/pnpm/auth.ini"
+        profile "pnpm-auth"
+        create true
+    }
+    config "global" {
+        title "pnpm config.yaml"
+        path "%PNPM_CONFIG_HOME%/config.yaml"
+        path "%LOCALAPPDATA%/pnpm/config/config.yaml"
+        path "$HOME/.config/pnpm/config.yaml"
+        profile "pnpm-config"
+        create true
+    }
+    config "npmrc" {
+        title "Shared .npmrc"
+        path "%USERPROFILE%/.npmrc"
+        path "$HOME/.npmrc"
+        profile "npmrc"
+        create false
+    }
+}
+
+tool "bun" {
+    title "Bun"
+    command "bun"
+    surface "both"
+    category "cli"
+    ownership "fallback"
+    repository "https://github.com/oven-sh/bun"
+    claim-url "https://github.com/oven-sh/bun/issues/new"
+    description "Bun runtime and package-manager settings"
+    config "global" {
+        title "Global bunfig"
+        path "%USERPROFILE%/.bunfig.toml"
+        path "$HOME/.bunfig.toml"
+        path "%XDG_CONFIG_HOME%/.bunfig.toml"
+        profile "bunfig"
+        create true
+    }
+}
+
+tool "dui-engine" {
+    title "DUI Engine"
+    command ""
+    surface "gui"
+    category "engine"
+    ownership "owned"
+    repository "https://github.com/dlang-supplemental/dui"
+    claim-url ""
+    description "Shared scroll, bounce, and rendering defaults for DUI apps"
+    config "defaults" {
+        title "Engine defaults"
+        path ""
+        profile "dui-engine-defaults"
+        create true
+    }
+}

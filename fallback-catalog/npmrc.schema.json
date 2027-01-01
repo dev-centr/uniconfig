@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "title": "npm user config",
+  "type": "object",
+  "additionalProperties": true,
+  "properties": {
+    "registry": {
+      "type": "string",
+      "title": "Registry",
+      "description": "Default package registry URL",
+      "default": "https://registry.npmjs.org/",
+      "x-uniconfig-group": "Registry"
+    },
+    "access": {
+      "type": "string",
+      "title": "Access",
+      "enum": ["restricted", "public"],
+      "description": "Default publish access for scoped packages",
+      "x-uniconfig-group": "Publish"
+    },
+    "auth-type": {
+      "type": "string",
+      "title": "Auth type",
+      "enum": ["web", "legacy"],
+      "description": "Login flow used by npm login",
+      "x-uniconfig-group": "Auth"
+    },
+    "fund": {
+      "type": "boolean",
+      "title": "Fund messages",
+      "description": "Show funding messages after install",
+      "default": true,
+      "x-uniconfig-group": "Install"
+    },
+    "audit": {
+      "type": "boolean",
+      "title": "Audit",
+      "description": "Run security audits during install",
+      "default": true,
+      "x-uniconfig-group": "Install"
+    },
+    "audit-level": {
+      "type": "string",
+      "title": "Audit level",
+      "enum": ["low", "moderate", "high", "critical", "none"],
+      "x-uniconfig-group": "Install"
+    },
+    "ignore-scripts": {
+      "type": "boolean",
+      "title": "Ignore scripts",
+      "description": "Skip lifecycle scripts during install",
+      "default": false,
+      "x-uniconfig-group": "Install"
+    },
+    "engine-strict": {
+      "type": "boolean",
+      "title": "Engine strict",
+      "description": "Fail install when engines do not match",
+      "default": false,
+      "x-uniconfig-group": "Install"
+    },
+    "save-exact": {
+      "type": "boolean",
+      "title": "Save exact",
+      "description": "Save dependencies with an exact version",
+      "default": false,
+      "x-uniconfig-group": "Install"
+    },
+    "package-lock": {
+      "type": "boolean",
+      "title": "Package lock",
+      "default": true,
+      "x-uniconfig-group": "Install"
+    },
+    "omit": {
+      "type": "string",
+      "title": "Omit",
+      "description": "Dependency types to skip, such as dev or optional",
+      "x-uniconfig-group": "Install"
+    },
+    "legacy-peer-deps": {
+      "type": "boolean",
+      "title": "Legacy peer deps",
+      "default": false,
+      "x-uniconfig-group": "Install"
+    },
+    "loglevel": {
+      "type": "string",
+      "title": "Log level",
+      "enum": ["silent", "error", "warn", "notice", "http", "info", "verbose", "silly"],
+      "x-uniconfig-group": "CLI"
+    },
+    "color": {
+      "type": "string",
+      "title": "Color",
+      "enum": ["true", "false", "always"],
+      "x-uniconfig-group": "CLI"
+    },
+    "cache": {
+      "type": "string",
+      "title": "Cache folder",
+      "x-uniconfig-widget": "path",
+      "x-uniconfig-group": "Paths"
+    },
+    "prefix": {
+      "type": "string",
+      "title": "Prefix",
+      "description": "Global install prefix",
+      "x-uniconfig-widget": "path",
+      "x-uniconfig-group": "Paths"
+    },
+    "strict-ssl": {
+      "type": "boolean",
+      "title": "Strict SSL",
+      "default": true,
+      "x-uniconfig-group": "Network"
+    },
+    "https-proxy": {
+      "type": "string",
+      "title": "HTTPS proxy",
+      "x-uniconfig-group": "Network"
+    },
+    "proxy": {
+      "type": "string",
+      "title": "HTTP proxy",
+      "x-uniconfig-group": "Network"
+    }
+  }
+}

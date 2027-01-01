@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "title": "Bun config",
+  "type": "object",
+  "additionalProperties": true,
+  "properties": {
+    "logLevel": {
+      "type": "string",
+      "title": "Log level",
+      "enum": ["debug", "warn", "error"],
+      "x-uniconfig-group": "Runtime"
+    },
+    "smol": {
+      "type": "boolean",
+      "title": "Small heap",
+      "description": "Reduce memory at the cost of performance",
+      "x-uniconfig-group": "Runtime"
+    },
+    "telemetry": {
+      "type": "boolean",
+      "title": "Telemetry",
+      "x-uniconfig-group": "Runtime"
+    },
+    "install": {
+      "type": "object",
+      "title": "Install",
+      "properties": {
+        "optional": { "type": "boolean", "title": "Optional dependencies", "default": true },
+        "dev": { "type": "boolean", "title": "Dev dependencies", "default": true },
+        "peer": { "type": "boolean", "title": "Peer dependencies", "default": true },
+        "production": { "type": "boolean", "title": "Production", "default": false },
+        "exact": { "type": "boolean", "title": "Exact versions", "default": false },
+        "ignoreScripts": { "type": "boolean", "title": "Ignore scripts", "default": false },
+        "frozenLockfile": { "type": "boolean", "title": "Frozen lockfile", "default": false },
+        "registry": { "type": "string", "title": "Registry" },
+        "cache": { "type": "string", "title": "Cache folder", "x-uniconfig-widget": "path" },
+        "globalDir": { "type": "string", "title": "Global dir", "x-uniconfig-widget": "path" },
+        "globalBinDir": { "type": "string", "title": "Global bin dir", "x-uniconfig-widget": "path" }
+      }
+    },
+    "test": {
+      "type": "object",
+      "title": "Test runner",
+      "properties": {
+        "root": { "type": "string", "title": "Root" },
+        "smol": { "type": "boolean", "title": "Small heap" },
+        "coverage": { "type": "boolean", "title": "Coverage" }
+      }
+    }
+  }
+}
