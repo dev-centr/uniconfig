@@ -1,7 +1,7 @@
 ; Inno Setup script for UniConfig Config Panel.
 ; Invoked by build-installer.ps1: ISCC /DAppVersion=0.1.1 /DArch=x64 /DSourceDir=... uniconfig.iss
 #ifndef AppVersion
-  #define AppVersion "0.2.1"
+  #define AppVersion "0.2.2"
 #endif
 #ifndef Arch
   #define Arch "x64"

@@ -1,8 +1,10 @@
 module uniconfig.app.versioninfo;
 
+import std.string : strip;
+
 enum string appName = "uniconfig";
 enum string appDisplayName = "UniConfig Config Panel";
-enum string appVersion = "0.2.1";
+enum string appVersion = import("VERSION").strip;
 enum string appTagline = "Schema-driven Control Panel for config files & engine defaults";
 enum string appHomepage = "https://github.com/dev-centr/uniconfig";
 enum string appDocs = "https://docs.devcentr.org/tools/uniconfig/";
