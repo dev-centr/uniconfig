@@ -6,6 +6,7 @@
 
 * About, `--version`, and the Windows installer report `0.2.2` from the `VERSION` file.
 * Pins `uniconfig-core` `0.3.0` and `configui-dui` `0.5.2`.
+* WinGet manifests for `DevCentr.UniConfig` 0.2.2 live under `packaging/winget`.
 
 === File-manager launch notice
 

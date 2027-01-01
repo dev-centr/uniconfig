@@ -92,6 +92,21 @@ jobs:
             uniconfig/dist/uniconfig-*-windows-amd64.zip
           generate_release_notes: true
 
+  winget:
+    needs: windows-installer
+    runs-on: windows-latest
+    env:
+      WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
+    steps:
+      - name: Submit to winget-pkgs (first version must exist in winget-pkgs)
+        if: ${{ env.WINGET_TOKEN != '' }}
+        uses: vedantmgoyal9/winget-releaser@v2
+        with:
+          identifier: DevCentr.UniConfig
+          installers-regex: 'setup\.exe$'
+          token: ${{ secrets.WINGET_TOKEN }}
+          fork-user: AMDphreak
+
   linux-headless:
     needs: verify-version
     runs-on: ubuntu-latest

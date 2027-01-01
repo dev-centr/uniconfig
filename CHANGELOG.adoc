@@ -6,6 +6,7 @@ Functional notes for the desktop app. Library details: https://github.com/dev-ce
 
 * About, `--version`, and the Windows installer report `0.2.2` from the `VERSION` file.
 * Pins `uniconfig-core` `0.3.0` and `configui-dui` `0.5.2`.
+* WinGet manifests for `DevCentr.UniConfig` 0.2.2 live under `packaging/winget`.
 
 == 2027-01-01 — File-manager launch notice
 
