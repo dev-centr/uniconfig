@@ -1,0 +1,241 @@
+{
+  "tool": "npm",
+  "catalogVersion": 1,
+  "keys": [
+    {
+      "name": "also",
+      "status": "deprecated",
+      "since": "unpublished in npm docs",
+      "until": "still honored in npm 12; removal version unpublished",
+      "successor": "include=dev",
+      "rationale": "https://docs.npmjs.com/cli/v12/using-npm/config#also",
+      "message": "DEPRECATED: use --include=dev instead."
+    },
+    {
+      "name": "cache-max",
+      "status": "deprecated",
+      "since": "unpublished in npm docs",
+      "until": "still honored in npm 12; removal version unpublished",
+      "successor": "prefer-online",
+      "rationale": "https://docs.npmjs.com/cli/v12/using-npm/config#cache-max",
+      "message": "DEPRECATED: prefer --prefer-online."
+    },
+    {
+      "name": "cache-min",
+      "status": "deprecated",
+      "since": "unpublished in npm docs",
+      "until": "still honored in npm 12; removal version unpublished",
+      "successor": "prefer-offline",
+      "rationale": "https://docs.npmjs.com/cli/v12/using-npm/config#cache-min",
+      "message": "DEPRECATED: prefer --prefer-offline."
+    },
+    {
+      "name": "cert",
+      "status": "deprecated",
+      "since": "unpublished in npm docs",
+      "until": "still honored in npm 12; removal version unpublished",
+      "successor": "registry-scoped certfile",
+      "rationale": "https://docs.npmjs.com/cli/v12/using-npm/config#cert",
+      "message": "DEPRECATED: use registry-scoped certfile instead of inline cert."
+    },
+    {
+      "name": "key",
+      "status": "deprecated",
+      "since": "unpublished in npm docs",
+      "until": "still honored in npm 12; removal version unpublished",
+      "successor": "registry-scoped keyfile",
+      "rationale": "https://docs.npmjs.com/cli/v12/using-npm/config#key",
+      "message": "DEPRECATED: use registry-scoped keyfile instead of inline key."
+    },
+    {
+      "name": "dev",
+      "status": "deprecated",
+      "since": "unpublished in npm docs",
+      "until": "still honored in npm 12; removal version unpublished",
+      "successor": "include=dev",
+      "rationale": "https://docs.npmjs.com/cli/v12/using-npm/config#dev",
+      "message": "DEPRECATED: use --include=dev instead."
+    },
+    {
+      "name": "global-style",
+      "status": "deprecated",
+      "since": "unpublished in npm docs",
+      "until": "still honored in npm 12; removal version unpublished",
+      "successor": "install-strategy=shallow",
+      "rationale": "https://docs.npmjs.com/cli/v12/using-npm/config#global-style",
+      "message": "DEPRECATED: use --install-strategy=shallow."
+    },
+    {
+      "name": "init.author.email",
+      "status": "deprecated",
+      "since": "unpublished in npm docs",
+      "until": "still honored in npm 12; removal version unpublished",
+      "successor": "init-author-email",
+      "rationale": "https://docs.npmjs.com/cli/v12/using-npm/config#initauthoremail",
+      "message": "DEPRECATED: use --init-author-email."
+    },
+    {
+      "name": "init.author.name",
+      "status": "deprecated",
+      "since": "unpublished in npm docs",
+      "until": "still honored in npm 12; removal version unpublished",
+      "successor": "init-author-name",
+      "rationale": "https://docs.npmjs.com/cli/v12/using-npm/config#initauthorname",
+      "message": "DEPRECATED: use --init-author-name."
+    },
+    {
+      "name": "init.author.url",
+      "status": "deprecated",
+      "since": "unpublished in npm docs",
+      "until": "still honored in npm 12; removal version unpublished",
+      "successor": "init-author-url",
+      "rationale": "https://docs.npmjs.com/cli/v12/using-npm/config#initauthorurl",
+      "message": "DEPRECATED: use --init-author-url."
+    },
+    {
+      "name": "init.license",
+      "status": "deprecated",
+      "since": "unpublished in npm docs",
+      "until": "still honored in npm 12; removal version unpublished",
+      "successor": "init-license",
+      "rationale": "https://docs.npmjs.com/cli/v12/using-npm/config#initlicense",
+      "message": "DEPRECATED: use --init-license."
+    },
+    {
+      "name": "init.module",
+      "status": "deprecated",
+      "since": "unpublished in npm docs",
+      "until": "still honored in npm 12; removal version unpublished",
+      "successor": "init-module",
+      "rationale": "https://docs.npmjs.com/cli/v12/using-npm/config#initmodule",
+      "message": "DEPRECATED: use --init-module."
+    },
+    {
+      "name": "init.version",
+      "status": "deprecated",
+      "since": "unpublished in npm docs",
+      "until": "still honored in npm 12; removal version unpublished",
+      "successor": "init-version",
+      "rationale": "https://docs.npmjs.com/cli/v12/using-npm/config#initversion",
+      "message": "DEPRECATED: use --init-version."
+    },
+    {
+      "name": "legacy-bundling",
+      "status": "deprecated",
+      "since": "unpublished in npm docs",
+      "until": "still honored in npm 12; removal version unpublished",
+      "successor": "install-strategy=nested",
+      "rationale": "https://docs.npmjs.com/cli/v12/using-npm/config#legacy-bundling",
+      "message": "DEPRECATED: use --install-strategy=nested."
+    },
+    {
+      "name": "only",
+      "status": "deprecated",
+      "since": "unpublished in npm docs",
+      "until": "still honored in npm 12; removal version unpublished",
+      "successor": "omit=dev",
+      "rationale": "https://docs.npmjs.com/cli/v12/using-npm/config#only",
+      "message": "DEPRECATED: use --omit=dev."
+    },
+    {
+      "name": "optional",
+      "status": "deprecated",
+      "since": "unpublished in npm docs",
+      "until": "still honored in npm 12; removal version unpublished",
+      "successor": "omit=optional or include=optional",
+      "rationale": "https://docs.npmjs.com/cli/v12/using-npm/config#optional",
+      "message": "DEPRECATED: use --omit=optional or --include=optional."
+    },
+    {
+      "name": "production",
+      "status": "deprecated",
+      "since": "unpublished in npm docs",
+      "until": "still honored in npm 12; removal version unpublished",
+      "successor": "omit=dev",
+      "rationale": "https://docs.npmjs.com/cli/v12/using-npm/config#production",
+      "message": "DEPRECATED: use --omit=dev."
+    },
+    {
+      "name": "shrinkwrap",
+      "status": "expired",
+      "since": "12.0.0",
+      "until": "11",
+      "expiredAfter": "11",
+      "successor": "package-lock",
+      "rationale": "https://docs.npmjs.com/cli/v12/configuring-npm/changelog",
+      "message": "expired after npm 11; npm 12.0.0 (2026-07-08) removed the shrinkwrap config alias. Use package-lock."
+    },
+    {
+      "name": "strict-dep-builds",
+      "status": "hidden",
+      "since": "unpublished in npm docs",
+      "until": "ignored by npm; unknown .npmrc keys warn",
+      "successor": "pnpm strictDepBuilds in pnpm-workspace.yaml or config.yaml",
+      "rationale": "https://docs.npmjs.com/cli/v12/configuring-npm/changelog",
+      "message": "Hidden from npm: not an npm setting. pnpm moved strictDepBuilds out of .npmrc in pnpm 11."
+    },
+    {
+      "name": "node-linker",
+      "status": "hidden",
+      "since": "unpublished in npm docs",
+      "until": "ignored by npm; unknown .npmrc keys warn",
+      "successor": "pnpm nodeLinker",
+      "rationale": "https://pnpm.io/settings",
+      "message": "Hidden from npm: pnpm layout key, not an npm setting."
+    },
+    {
+      "name": "shamefully-hoist",
+      "status": "hidden",
+      "since": "unpublished in npm docs",
+      "until": "ignored by npm; unknown .npmrc keys warn",
+      "successor": "pnpm shamefullyHoist",
+      "rationale": "https://pnpm.io/settings",
+      "message": "Hidden from npm: pnpm layout key, not an npm setting."
+    },
+    {
+      "name": "auto-install-peers",
+      "status": "hidden",
+      "since": "unpublished in npm docs",
+      "until": "ignored by npm; unknown .npmrc keys warn",
+      "successor": "pnpm autoInstallPeers",
+      "rationale": "https://pnpm.io/settings",
+      "message": "Hidden from npm: pnpm install key, not an npm setting."
+    },
+    {
+      "name": "strict-peer-dependencies",
+      "status": "hidden",
+      "since": "unpublished in npm docs",
+      "until": "ignored by npm; unknown .npmrc keys warn",
+      "successor": "pnpm strictPeerDependencies",
+      "rationale": "https://pnpm.io/settings",
+      "message": "Hidden from npm: pnpm install key, not an npm setting."
+    },
+    {
+      "name": "frozen-lockfile",
+      "status": "hidden",
+      "since": "unpublished in npm docs",
+      "until": "ignored by npm; unknown .npmrc keys warn",
+      "successor": "pnpm frozenLockfile",
+      "rationale": "https://pnpm.io/settings",
+      "message": "Hidden from npm: pnpm install key, not an npm setting."
+    },
+    {
+      "name": "dangerously-allow-all-builds",
+      "status": "hidden",
+      "since": "unpublished in npm docs",
+      "until": "ignored by npm; unknown .npmrc keys warn",
+      "successor": "pnpm allowBuilds",
+      "rationale": "https://pnpm.io/blog/releases/11.0",
+      "message": "Hidden from npm: pnpm build key, not an npm setting."
+    },
+    {
+      "name": "store-dir",
+      "status": "hidden",
+      "since": "unpublished in npm docs",
+      "until": "ignored by npm; unknown .npmrc keys warn",
+      "successor": "pnpm storeDir",
+      "rationale": "https://pnpm.io/settings",
+      "message": "Hidden from npm: pnpm store key, not an npm setting."
+    }
+  ]
+}

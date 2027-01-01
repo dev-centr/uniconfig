@@ -2,6 +2,12 @@
 
 == 2026-12-31
 
+=== Key lifecycle on profiles
+
+* Each UniConfig profile can catalog hidden, deprecated, and expired keys with stage and support window.
+* Fallback npm, pnpm, and Bun indexes live beside the schemas until those projects take ownership.
+* Detail: xref:changelog-details/2026-12-31 - key-lifecycle-catalog.adoc[Key lifecycle catalog].
+
 === Device catalog tree and package-manager specs
 
 * UniConfig lists participating configs in a left tree; search filters that catalog.

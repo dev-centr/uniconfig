@@ -1,0 +1,14 @@
+= 2026-12-31
+:hide-page:
+:navtree-parent: changelog.adoc
+:page-orig-author: Composer on behalf of Ryan Johnson
+:page-last-author: Composer on behalf of Ryan Johnson
+:page-last-edited: 2026-12-31
+
+== Key lifecycle catalog
+
+A UniConfig profile now points at two books: the JSON Schema for current fields, and a lifecycle index for keys the tool has hidden, deprecated, or expired.
+
+Each catalogued key records its stage and support window (`since` and `until`). Expired keys stay in the index so old files remain explainable. The editor badges the stage and lifespan; `uniconfig dump` prints the same findings.
+
+The fallback pack ships indexes for npm `.npmrc`, pnpm rc/auth/YAML, and Bun bunfig. npm rows follow the npm 12 config docs (deprecated aliases still honored) and the npm 12.0.0 changelog (`shrinkwrap` expired after npm 11). pnpm rows follow the pnpm 11.0.0 notes: non-auth rc keys expired after pnpm 10, network keys still readable from `.npmrc` during migration, and YAML build settings replaced by `allowBuilds`. Bun's official bunfig docs listed no hidden or deprecated keys at catalog time, so that index is present and empty.

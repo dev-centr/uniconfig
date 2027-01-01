@@ -40,6 +40,7 @@ profile npmrc {
     glob *.npmrc
     format ini
     schema npmrc.schema.json
+    lifecycle npmrc.keys.json
     description "npm user and project settings"
 }
 profile pnpm-rc {
@@ -47,6 +48,7 @@ profile pnpm-rc {
     glob rc
     format ini
     schema pnpm-rc.schema.json
+    lifecycle pnpm-rc.keys.json
     description "Legacy pnpm INI settings"
 }
 profile pnpm-auth {
@@ -54,6 +56,7 @@ profile pnpm-auth {
     glob auth.ini
     format ini
     schema npmrc.schema.json
+    lifecycle pnpm-auth.keys.json
     description "pnpm registry credentials and TLS files"
 }
 profile pnpm-config {
@@ -61,6 +64,7 @@ profile pnpm-config {
     glob config.yaml
     format yaml
     schema pnpm-config.schema.json
+    lifecycle pnpm-config.keys.json
     description "pnpm machine-level settings"
 }
 profile pnpm-workspace {
@@ -68,6 +72,7 @@ profile pnpm-workspace {
     glob pnpm-workspace.yaml
     format yaml
     schema pnpm-config.schema.json
+    lifecycle pnpm-config.keys.json
     description "pnpm project and workspace settings"
 }
 profile bunfig {
@@ -76,5 +81,6 @@ profile bunfig {
     glob .bunfig.toml
     format toml
     schema bunfig.schema.json
+    lifecycle bunfig.keys.json
     description "Bun runtime, install, and test settings"
 }

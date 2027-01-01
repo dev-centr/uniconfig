@@ -2,6 +2,11 @@
 
 Functional notes for the desktop app. Library details: https://github.com/dev-centr/uniconfig-core
 
+== 2026-12-31 — Profile catalogs for hidden and deprecated keys
+
+* Profiles point at a lifecycle index that records hidden, deprecated, and expired keys with stage and support window.
+* Fallback npm, pnpm, and Bun indexes ship in `fallback-catalog/*.keys.json`. Dump and the editor surface those findings.
+
 == 2026-12-31 — Device catalog tree and npm/pnpm/bun fallback specs
 
 * Left catalog tree lists engines, PATH-discovered CLIs, registered apps, and recent files; the search box filters that tree.

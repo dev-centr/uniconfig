@@ -402,7 +402,33 @@ void dumpFile(string path)
     {
         writeln("# unset schema fields:");
         foreach (f; missing)
+        {
+            auto n = d.merged.child(f.path);
+            if (n is null)
+                n = d.merged.childAt(f.path);
+            if (n !is null && (n.lifecycleStage == "hidden" || n.lifecycleStage == "deprecated"
+                    || n.lifecycleStage == "expired"))
+                continue;
             writeln("#   ", f.path, " — ", f.description.length ? f.description : f.type);
+        }
+    }
+    auto findings = lifecycleFindings(d.merged);
+    if (findings.length)
+    {
+        writeln("# key lifecycle:");
+        foreach (f; findings)
+        {
+            stdout.write("#   ", f.path, "  ", f.stage);
+            if (f.since.length)
+                stdout.write("  since ", f.since);
+            if (f.until.length)
+                stdout.write("  until ", f.until);
+            writeln();
+            if (f.successor.length)
+                writeln("#     successor: ", f.successor);
+            if (f.message.length)
+                writeln("#     ", f.message);
+        }
     }
 }
 

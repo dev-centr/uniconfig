@@ -17,6 +17,7 @@ image::schema-minus-instance.svg[alt="Left: two-line gitconfig. Right: panel lis
 |===
 | Syntax / codec | INI, YAML, TOML, SDLang, HCL-lite — parsers in uniconfig-core. Always in the engine.
 | Vocabulary / schema | Which fields exist, types, enums — JSON Schema reached via catalog profiles. **Shipped by app authors**, registered on the user's machine.
+| Key lifecycle | Hidden, deprecated, and expired keys, with stage and support window — the profile `lifecycle` index. Never drop expired rows.
 |===
 
 You are not loading profiles to parse profiles. You parse with codecs; you overlay vocabulary from catalogs.
@@ -33,7 +34,7 @@ Registration is lazy: catalogs load when needed, stale paths prune on read. No m
 
 == What app developers do
 
-. Ship `uniconfig/catalog.kdl` + schemas in **their repo**
+. Ship `uniconfig/catalog.kdl` + schemas + a lifecycle index for hidden/deprecated/expired keys in **their repo**
 . Register the catalog path on startup (`registerCatalogSource`)
 . Provide a repository URL or declare closed source (required metadata)
 

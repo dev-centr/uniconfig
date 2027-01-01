@@ -6,7 +6,7 @@
 
 [cols="1,2"]
 |===
-| `uniconfig-core` | Engine: codecs, schema merge, `form_model`, catalog index, profile resolver, registry.
+| `uniconfig-core` | Engine: codecs, schema merge, key lifecycle overlay, `form_model`, catalog index, profile resolver, registry.
 | `configui-binders` | Toolkit binders (dui, dlangui, Qt, GTK, Avalonia, web).
 | `uniconfig` | ConfigUI app shell + `fallback-catalog/` for Git/Terraform/DUB when those tools never ship vocabulary.
 |===

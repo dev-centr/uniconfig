@@ -4,7 +4,7 @@
 
 . Run `uniconfig` (or `uniconfig path\to\file`).
 . File -> Open. Filters cover JSON, YAML, TOML, INI/cfg, SDLang, and `*.tfvars`.
-. If a catalog glob matches (`fallback-catalog/catalog.kdl`), that JSON Schema overlays the file. Unset optional keys show with an **include** checkbox.
+. If a catalog glob matches (`fallback-catalog/catalog.kdl`), that JSON Schema overlays the file. Unset optional keys show with an **include** checkbox. Hidden, deprecated, and expired keys from the profile lifecycle index stay visible with their stage and support window.
 . Check include, fill the control, File -> Save. Keys you leave unchecked stay out of the file.
 . The left catalog tree lists PATH-discovered tools, registered apps, engines, and recent files. Search filters that tree. Recent paths still persist in `%LOCALAPPDATA%\UniConfig\registry.kdl` (Unix: `$XDG_CONFIG_HOME/uniconfig/registry.kdl`).
 
@@ -16,7 +16,7 @@ uniconfig dump .\fixtures\sample.gitconfig
 uniconfig validate .\fallback-catalog\settings.example.kdl
 ----
 
-`dump` prints the merged JSON and lists unset schema fields as comments.
+`dump` prints the merged JSON, lists unset schema fields as comments, and reports hidden, deprecated, expired, and unknown keys with their lifespan.
 
 == Ship your own profile
 

@@ -14,20 +14,50 @@ catalog "file-ownership" version "1" {
       role "In-house npmrc vocabulary until npm publishes a UniConfig spec."
       uniconfig-profile "npmrc"
     }
+    file "fallback-catalog/npmrc.keys.json" {
+      scope sole
+      role "npm hidden, deprecated, and expired keys with stage and support window."
+      uniconfig-profile "npmrc"
+      lifecycle-index "fallback-catalog/npmrc.keys.json"
+    }
     file "fallback-catalog/pnpm-rc.schema.json" {
       scope sole
       role "In-house pnpm rc vocabulary until pnpm publishes a UniConfig spec."
       uniconfig-profile "pnpm-rc"
+    }
+    file "fallback-catalog/pnpm-rc.keys.json" {
+      scope sole
+      role "pnpm rc keys that expired or stayed as migration aliases after pnpm 11."
+      uniconfig-profile "pnpm-rc"
+      lifecycle-index "fallback-catalog/pnpm-rc.keys.json"
+    }
+    file "fallback-catalog/pnpm-auth.keys.json" {
+      scope sole
+      role "Deprecated npm-style TLS keys that can still appear in pnpm auth.ini."
+      uniconfig-profile "pnpm-auth"
+      lifecycle-index "fallback-catalog/pnpm-auth.keys.json"
     }
     file "fallback-catalog/pnpm-config.schema.json" {
       scope sole
       role "In-house pnpm YAML vocabulary until pnpm publishes a UniConfig spec."
       uniconfig-profile "pnpm-config"
     }
+    file "fallback-catalog/pnpm-config.keys.json" {
+      scope sole
+      role "pnpm YAML keys removed in pnpm 11, kept so old files stay explainable."
+      uniconfig-profile "pnpm-config"
+      lifecycle-index "fallback-catalog/pnpm-config.keys.json"
+    }
     file "fallback-catalog/bunfig.schema.json" {
       scope sole
       role "In-house bunfig vocabulary until Bun publishes a UniConfig spec."
       uniconfig-profile "bunfig"
+    }
+    file "fallback-catalog/bunfig.keys.json" {
+      scope sole
+      role "Bunfig lifecycle index; empty until Bun documents hidden or deprecated keys."
+      uniconfig-profile "bunfig"
+      lifecycle-index "fallback-catalog/bunfig.keys.json"
     }
   }
 }

@@ -1,0 +1,24 @@
+{
+  "tool": "pnpm",
+  "catalogVersion": 1,
+  "keys": [
+    {
+      "name": "cert",
+      "status": "deprecated",
+      "since": "unpublished in npm docs",
+      "until": "still honored as npm-style auth; removal version unpublished",
+      "successor": "registry-scoped certfile",
+      "rationale": "https://docs.npmjs.com/cli/v12/using-npm/config#cert",
+      "message": "DEPRECATED npm-style inline cert; prefer registry-scoped certfile."
+    },
+    {
+      "name": "key",
+      "status": "deprecated",
+      "since": "unpublished in npm docs",
+      "until": "still honored as npm-style auth; removal version unpublished",
+      "successor": "registry-scoped keyfile",
+      "rationale": "https://docs.npmjs.com/cli/v12/using-npm/config#key",
+      "message": "DEPRECATED npm-style inline key; prefer registry-scoped keyfile."
+    }
+  ]
+}

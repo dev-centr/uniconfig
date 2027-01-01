@@ -26,7 +26,7 @@ bool loadDocumentPath(ref PanelSession s, string path, string schemaOverridePath
         if (schemaOverridePath.length && exists(schemaOverridePath))
         {
             s.doc.schema = loadSchemaFile(schemaOverridePath);
-            s.doc.merged = mergeSchema(s.doc.instance, s.doc.schema);
+            overlayOpenedDocument(s.doc);
         }
         registerOpened(s.registry, s.doc);
         saveRegistry(s.registry, registryFile());
@@ -68,7 +68,7 @@ bool openDuiEngineConfigurator(ref PanelSession s) @trusted
         auto doc = openDocument(p, s.ctx);
         doc.format = ConfigFormat.kdl;
         doc.schema = schemaFromJsonText(duiEngineDefaultsSchemaJson, "builtin:dui-engine-defaults");
-        doc.merged = mergeSchema(doc.instance, doc.schema);
+        overlayOpenedDocument(doc);
         doc.profile.title = "DUI Engine Defaults (v0.1)";
         doc.profile.id = "dui-engine-defaults";
         doc.profile.description = "Shared defaults for all DUI apps that retain engine defaults.";

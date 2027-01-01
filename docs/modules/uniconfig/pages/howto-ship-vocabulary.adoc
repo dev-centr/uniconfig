@@ -12,6 +12,7 @@ MyApp/
   uniconfig/
     catalog.kdl
     settings.schema.json
+    settings.keys.json
 ----
 
 `catalog.kdl` maps filename globs onto JSON Schema files:
@@ -23,11 +24,28 @@ profile "com.mycompany.myapp/settings" {
     glob "myapp-settings.toml"
     format "toml"
     schema "settings.schema.json"
+    lifecycle "settings.keys.json"
     description "User preferences for MyApp"
 }
 ----
 
 Use a **namespaced profile id** (`com.vendor.app/...`) so catalogs do not collide when ConfigUI merges sources.
+
+== Hidden and deprecated keys
+
+The JSON Schema is the **current** vocabulary. The `lifecycle` file is the key-status index: hidden, deprecated, and expired keys stay catalogued after they leave the schema.
+
+Each row records:
+
+* `name` — key as it appears in the file
+* `status` (or `stage`) — `hidden`, `deprecated`, `expired`, or `active`
+* `since` — tool version or date when this stage became true
+* `until` — support end (`expiredAfter` is accepted as the same field)
+* `successor` — replacement key or migration path
+
+Never drop an expired row. ConfigUI shows the stage and lifespan on the field and in `uniconfig dump`.
+
+Fallback npm, pnpm, and Bun profiles in this repo already ship `*.keys.json` indexes until those projects publish their own.
 
 == Register on startup
 

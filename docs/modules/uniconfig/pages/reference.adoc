@@ -8,7 +8,7 @@
 |===
 | `uniconfig [FILE]` | Open the panel. Optional path loads immediately.
 | `uniconfig discover [--json]` | List PATH-gated machine configs from `fallback-catalog/discover.kdl`.
-| `uniconfig dump FILE` | Print merged JSON plus unset schema fields.
+| `uniconfig dump FILE` | Print merged JSON, unset schema fields, and key lifecycle findings (stage, since, until).
 | `uniconfig validate FILE` | Report missing required fields.
 | `uniconfig register-catalog --id ID --catalog PATH (--repository URL \| --closed-source)` | Register app vocabulary in user-local index.
 | `uniconfig unregister-catalog ID` | Remove a catalog registration.

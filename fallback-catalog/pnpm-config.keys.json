@@ -1,0 +1,116 @@
+{
+  "tool": "pnpm",
+  "catalogVersion": 1,
+  "keys": [
+    {
+      "name": "onlyBuiltDependencies",
+      "status": "expired",
+      "since": "11.0.0",
+      "until": "10",
+      "expiredAfter": "10",
+      "successor": "allowBuilds",
+      "rationale": "https://pnpm.io/blog/releases/11.0",
+      "message": "expired after pnpm 10; pnpm 11 replaced onlyBuiltDependencies with allowBuilds."
+    },
+    {
+      "name": "onlyBuiltDependenciesFile",
+      "status": "expired",
+      "since": "11.0.0",
+      "until": "10",
+      "expiredAfter": "10",
+      "successor": "allowBuilds",
+      "rationale": "https://pnpm.io/blog/releases/11.0",
+      "message": "expired after pnpm 10; pnpm 11 replaced onlyBuiltDependenciesFile with allowBuilds."
+    },
+    {
+      "name": "neverBuiltDependencies",
+      "status": "expired",
+      "since": "11.0.0",
+      "until": "10",
+      "expiredAfter": "10",
+      "successor": "allowBuilds",
+      "rationale": "https://pnpm.io/blog/releases/11.0",
+      "message": "expired after pnpm 10; pnpm 11 replaced neverBuiltDependencies with allowBuilds."
+    },
+    {
+      "name": "ignoredBuiltDependencies",
+      "status": "expired",
+      "since": "11.0.0",
+      "until": "10",
+      "expiredAfter": "10",
+      "successor": "allowBuilds",
+      "rationale": "https://pnpm.io/blog/releases/11.0",
+      "message": "expired after pnpm 10; pnpm 11 replaced ignoredBuiltDependencies with allowBuilds."
+    },
+    {
+      "name": "ignoreDepScripts",
+      "status": "expired",
+      "since": "11.0.0",
+      "until": "10",
+      "expiredAfter": "10",
+      "successor": "allowBuilds",
+      "rationale": "https://pnpm.io/blog/releases/11.0",
+      "message": "expired after pnpm 10; pnpm 11 removed ignoreDepScripts."
+    },
+    {
+      "name": "allowNonAppliedPatches",
+      "status": "expired",
+      "since": "11.0.0",
+      "until": "10",
+      "expiredAfter": "10",
+      "successor": "allowUnusedPatches",
+      "rationale": "https://pnpm.io/blog/releases/11.0",
+      "message": "expired after pnpm 10; use allowUnusedPatches."
+    },
+    {
+      "name": "useNodeVersion",
+      "status": "expired",
+      "since": "11.0.0",
+      "until": "10",
+      "expiredAfter": "10",
+      "successor": "devEngines.runtime / engines.runtime",
+      "rationale": "https://pnpm.io/blog/releases/11.0",
+      "message": "expired after pnpm 10; use runtime engines fields."
+    },
+    {
+      "name": "managePackageManagerVersions",
+      "status": "expired",
+      "since": "11.0.0",
+      "until": "10",
+      "expiredAfter": "10",
+      "successor": "pmOnFail",
+      "rationale": "https://pnpm.io/blog/releases/11.0",
+      "message": "expired after pnpm 10; pmOnFail subsumes managePackageManagerVersions."
+    },
+    {
+      "name": "packageManagerStrict",
+      "status": "expired",
+      "since": "11.0.0",
+      "until": "10",
+      "expiredAfter": "10",
+      "successor": "pmOnFail",
+      "rationale": "https://pnpm.io/blog/releases/11.0",
+      "message": "expired after pnpm 10; pmOnFail subsumes packageManagerStrict."
+    },
+    {
+      "name": "packageManagerStrictVersion",
+      "status": "expired",
+      "since": "11.0.0",
+      "until": "10",
+      "expiredAfter": "10",
+      "successor": "pmOnFail",
+      "rationale": "https://pnpm.io/blog/releases/11.0",
+      "message": "expired after pnpm 10; pmOnFail subsumes packageManagerStrictVersion."
+    },
+    {
+      "name": "auditConfig.ignoreCves",
+      "status": "expired",
+      "since": "11.0.0",
+      "until": "10",
+      "expiredAfter": "10",
+      "successor": "auditConfig.ignoreGhsas",
+      "rationale": "https://pnpm.io/blog/releases/11.0",
+      "message": "expired after pnpm 10; pnpm 11 audit uses GHSA ids."
+    }
+  ]
+}

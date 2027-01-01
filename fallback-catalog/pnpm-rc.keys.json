@@ -1,0 +1,159 @@
+{
+  "tool": "pnpm",
+  "catalogVersion": 1,
+  "keys": [
+    {
+      "name": "registry",
+      "status": "active",
+      "since": "pnpm 11",
+      "until": "still honored; .npmrc remains the auth/registry file",
+      "successor": "none",
+      "rationale": "https://pnpm.io/settings",
+      "message": "Registry stays in INI files after pnpm 11."
+    },
+    {
+      "name": "node-linker",
+      "status": "expired",
+      "since": "11.0.0",
+      "until": "10",
+      "expiredAfter": "10",
+      "successor": "nodeLinker in pnpm-workspace.yaml",
+      "rationale": "https://pnpm.io/blog/releases/11.0",
+      "message": "expired after pnpm 10; pnpm 11.0.0 (2026-04-28) no longer reads non-auth settings from rc/.npmrc."
+    },
+    {
+      "name": "shamefully-hoist",
+      "status": "expired",
+      "since": "11.0.0",
+      "until": "10",
+      "expiredAfter": "10",
+      "successor": "shamefullyHoist in pnpm-workspace.yaml",
+      "rationale": "https://pnpm.io/blog/releases/11.0",
+      "message": "expired after pnpm 10; move to pnpm-workspace.yaml as shamefullyHoist."
+    },
+    {
+      "name": "auto-install-peers",
+      "status": "expired",
+      "since": "11.0.0",
+      "until": "10",
+      "expiredAfter": "10",
+      "successor": "autoInstallPeers in pnpm-workspace.yaml or config.yaml",
+      "rationale": "https://pnpm.io/blog/releases/11.0",
+      "message": "expired after pnpm 10; move to YAML as autoInstallPeers."
+    },
+    {
+      "name": "strict-peer-dependencies",
+      "status": "expired",
+      "since": "11.0.0",
+      "until": "10",
+      "expiredAfter": "10",
+      "successor": "strictPeerDependencies in pnpm-workspace.yaml or config.yaml",
+      "rationale": "https://pnpm.io/blog/releases/11.0",
+      "message": "expired after pnpm 10; move to YAML as strictPeerDependencies."
+    },
+    {
+      "name": "frozen-lockfile",
+      "status": "expired",
+      "since": "11.0.0",
+      "until": "10",
+      "expiredAfter": "10",
+      "successor": "frozenLockfile in pnpm-workspace.yaml or config.yaml",
+      "rationale": "https://pnpm.io/blog/releases/11.0",
+      "message": "expired after pnpm 10; move to YAML as frozenLockfile."
+    },
+    {
+      "name": "ignore-scripts",
+      "status": "expired",
+      "since": "11.0.0",
+      "until": "10",
+      "expiredAfter": "10",
+      "successor": "ignoreScripts in pnpm-workspace.yaml or config.yaml",
+      "rationale": "https://pnpm.io/blog/releases/11.0",
+      "message": "expired after pnpm 10; move to YAML as ignoreScripts."
+    },
+    {
+      "name": "strict-dep-builds",
+      "status": "expired",
+      "since": "11.0.0",
+      "until": "10",
+      "expiredAfter": "10",
+      "successor": "strictDepBuilds in pnpm-workspace.yaml or config.yaml",
+      "rationale": "https://pnpm.io/blog/releases/11.0",
+      "message": "expired after pnpm 10; pnpm 11 defaults strictDepBuilds to true in YAML config."
+    },
+    {
+      "name": "dangerously-allow-all-builds",
+      "status": "expired",
+      "since": "11.0.0",
+      "until": "10",
+      "expiredAfter": "10",
+      "successor": "allowBuilds in pnpm-workspace.yaml",
+      "rationale": "https://pnpm.io/blog/releases/11.0",
+      "message": "expired after pnpm 10; pnpm 11 replaced legacy build allow-lists with allowBuilds."
+    },
+    {
+      "name": "store-dir",
+      "status": "expired",
+      "since": "11.0.0",
+      "until": "10",
+      "expiredAfter": "10",
+      "successor": "storeDir in config.yaml",
+      "rationale": "https://pnpm.io/blog/releases/11.0",
+      "message": "expired after pnpm 10; machine store path lives in global config.yaml."
+    },
+    {
+      "name": "http-proxy",
+      "status": "deprecated",
+      "since": "11.0.0",
+      "until": "still readable from .npmrc to ease migration; removal version unpublished",
+      "successor": "httpProxy in config.yaml or pnpm-workspace.yaml",
+      "rationale": "https://pnpm.io/blog/releases/11.0",
+      "message": "DEPRECATED: pnpm 11 writes network settings to YAML; .npmrc is still read for migration."
+    },
+    {
+      "name": "https-proxy",
+      "status": "deprecated",
+      "since": "11.0.0",
+      "until": "still readable from .npmrc to ease migration; removal version unpublished",
+      "successor": "httpsProxy in config.yaml or pnpm-workspace.yaml",
+      "rationale": "https://pnpm.io/blog/releases/11.0",
+      "message": "DEPRECATED: pnpm 11 writes network settings to YAML; .npmrc is still read for migration."
+    },
+    {
+      "name": "no-proxy",
+      "status": "deprecated",
+      "since": "11.0.0",
+      "until": "still readable from .npmrc to ease migration; removal version unpublished",
+      "successor": "noProxy in config.yaml or pnpm-workspace.yaml",
+      "rationale": "https://pnpm.io/blog/releases/11.0",
+      "message": "DEPRECATED: pnpm 11 writes network settings to YAML; .npmrc is still read for migration."
+    },
+    {
+      "name": "local-address",
+      "status": "deprecated",
+      "since": "11.0.0",
+      "until": "still readable from .npmrc to ease migration; removal version unpublished",
+      "successor": "localAddress in config.yaml or pnpm-workspace.yaml",
+      "rationale": "https://pnpm.io/blog/releases/11.0",
+      "message": "DEPRECATED: pnpm 11 writes network settings to YAML; .npmrc is still read for migration."
+    },
+    {
+      "name": "strict-ssl",
+      "status": "deprecated",
+      "since": "11.0.0",
+      "until": "still readable from .npmrc to ease migration; removal version unpublished",
+      "successor": "strictSsl in config.yaml or pnpm-workspace.yaml",
+      "rationale": "https://pnpm.io/blog/releases/11.0",
+      "message": "DEPRECATED: pnpm 11 writes network settings to YAML; .npmrc is still read for migration."
+    },
+    {
+      "name": "git-shallow-hosts",
+      "status": "deprecated",
+      "since": "11.0.0",
+      "until": "still readable from .npmrc to ease migration; removal version unpublished",
+      "successor": "gitShallowHosts in config.yaml or pnpm-workspace.yaml",
+      "rationale": "https://pnpm.io/blog/releases/11.0",
+      "message": "DEPRECATED: pnpm 11 writes network settings to YAML; .npmrc is still read for migration."
+    }
+  ]
+}
