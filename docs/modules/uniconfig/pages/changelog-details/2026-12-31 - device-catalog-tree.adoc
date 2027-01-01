@@ -1,0 +1,18 @@
+= 2026-12-31
+:hide-page:
+:navtree-parent: changelog.adoc
+:page-orig-author: Composer on behalf of Ryan Johnson
+:page-last-author: Composer on behalf of Ryan Johnson
+:page-last-edited: 2026-12-31
+
+== Device catalog tree and package-manager specs
+
+UniConfig's job is to catalog configs that participate on the user's device. The left pane is now that catalog: PATH-discovered command-line tools, registered GUI apps, shared engines, and recently opened files. One tool can be both a CLI and a GUI; it still appears once, with each config file as a child row.
+
+Search at the top of the tree filters catalog entries. The editor still has its own field search.
+
+npm, pnpm, and Bun never shipped a UniConfig vocabulary, so this repository carries fallback specs (`fallback-catalog/npmrc.schema.json`, `pnpm-rc.schema.json`, `pnpm-config.schema.json`, `bunfig.schema.json`) and a discovery list (`discover.kdl`). A tool shows up only when its command is on PATH. Opening a missing user config can create an empty file.
+
+The editor shows **Ask maintainers to own this spec** for fallback entries. That opens the upstream issue tracker so the project can later register its own catalog.
+
+PATH checks run in-process and are cached for the session. Config files are small, so UniConfig reads them on open. A pathman daemon would help PATH *health* scans; it is not required for these lookups.

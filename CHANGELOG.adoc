@@ -2,6 +2,11 @@
 
 Functional notes for the desktop app. Library details: https://github.com/dev-centr/uniconfig-core
 
+== 2026-12-31 — Device catalog tree and npm/pnpm/bun fallback specs
+
+* Left catalog tree lists engines, PATH-discovered CLIs, registered apps, and recent files; the search box filters that tree.
+* Bundled fallback specs for npm `.npmrc`, pnpm rc/auth/config, and Bun `bunfig.toml`, with an in-app button asking upstream maintainers to own the spec.
+
 == 2026-12-20 — v0.2.0 Native DX12 host, Home UI, DUI Engine Configurator & Logos
 
 * Replaced slow GLFW busy-spin startup with native Win32 DX12 Vello GPU host (`DXGI_SCALING_NONE`, synced background color, GDI DIB fallback, `SUBSYSTEM:WINDOWS` with zero console flash), bundled Google Sans typography, and event-driven POSIX GLFW (`glfwWaitEventsTimeout`).

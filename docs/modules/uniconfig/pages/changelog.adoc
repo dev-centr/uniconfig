@@ -1,5 +1,13 @@
 = Changelog
 
+== 2026-12-31
+
+=== Device catalog tree and package-manager specs
+
+* UniConfig lists participating configs in a left tree; search filters that catalog.
+* Fallback specs for npm, pnpm, and Bun live in this repo until those projects take ownership.
+* Detail: xref:changelog-details/2026-12-31 - device-catalog-tree.adoc[Device catalog tree].
+
 == 2026-11-15
 
 === README contents list

@@ -37,7 +37,7 @@ Registration is lazy: catalogs load when needed, stale paths prune on read. No m
 . Register the catalog path on startup (`registerCatalogSource`)
 . Provide a repository URL or declare closed source (required metadata)
 
-See xref:howto-ship-vocabulary.adoc[Ship vocabulary]. The bundled `fallback-catalog/` in the ConfigUI app covers Git/Terraform/DUB only.
+See xref:howto-ship-vocabulary.adoc[Ship vocabulary]. The bundled `fallback-catalog/` in the ConfigUI app covers Git, Terraform, DUB, npm, pnpm, Bun, and similar tools until those projects ship their own catalog. Fallback rows include a button asking upstream to take ownership.
 
 == What ConfigUI still does locally
 

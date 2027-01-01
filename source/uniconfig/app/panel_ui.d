@@ -19,6 +19,7 @@ import std.path : baseName;
 import std.process : browse;
 import std.string : strip, toLower;
 import uniconfig.app.cli : writeDebugDump;
+import uniconfig.app.discover : DiscoveredConfig;
 import uniconfig.app.document_ops;
 import uniconfig.app.dui_callbacks : safeClick;
 import uniconfig.app.session;
@@ -32,10 +33,8 @@ Widget buildPanelRoot(ref PanelSession s, ref DuiApp app, void delegate(bool dar
     Widget content;
     if (s.showAbout || s.view == PanelView.settings)
         content = buildAboutScreen(s);
-    else if (s.view == PanelView.editor && s.doc.merged !is null)
-        content = buildEditorScreen(s);
     else
-        content = buildHomeScreen(s);
+        content = buildWorkspace(s);
 
     auto statusBar = hintSurface(
         HStack(
@@ -64,14 +63,6 @@ private Widget buildTitleBar(ref PanelSession s, void delegate(bool dark) @trust
         Label("UniConfig", LabelStyle.title3),
         Badge("v" ~ appVersion, BadgeVariant.outline),
     ];
-    if (s.view == PanelView.editor && s.doc.merged !is null)
-    {
-        leftKids ~= StyledButton("← Home", ButtonVariant.plain, () @trusted {
-            sPtr.view = PanelView.home;
-            sPtr.showAbout = false;
-            bump(*sPtr);
-        });
-    }
 
     Widget[] rightKids = [
         StyledButton("Docs", ButtonVariant.plain, () @trusted { browse(appDocs); }),
@@ -107,87 +98,159 @@ private bool matchesFilter(string hay, string lowerQ) @safe pure nothrow
         return false;
 }
 
-private Widget buildHomeScreen(ref PanelSession s) @trusted
+private void delegate() @trusted makeOpenDiscovered(PanelSession* s, DiscoveredConfig row)
+{
+    return () @trusted { openDiscoveredConfig(*s, row); };
+}
+
+private void delegate() @trusted makeOpenPath(PanelSession* s, string path)
+{
+    return () @trusted { loadDocumentPath(*s, path); };
+}
+
+private void delegate() @trusted makeOpenApp(PanelSession* s, string path, string schema)
+{
+    return () @trusted { loadDocumentPath(*s, path, schema); };
+}
+
+private Widget treeRow(string label, string caption, bool selected, void delegate() @trusted onClick, const(IconGlyph)* icon) @trusted
+{
+    Widget[] kids = [
+        VectorIcon(icon, 14),
+        VStack(
+            Label(label, LabelStyle.secondary),
+            caption.length ? Label(caption, LabelStyle.caption) : Label("", LabelStyle.caption)
+        ).spacing(1).flexGrow(1).alignItems(AlignItems.Start)
+    ];
+    return hintSurface(
+        HStack(kids).spacing(6).paddingXY(8, 6).width(Length.percent(100)).alignItems(AlignItems.Center)
+            .focusable().onClick(onClick),
+        selected ? SurfaceRole.listRowSelected : SurfaceRole.listRow, false, 6);
+}
+
+private Widget buildCatalogTree(ref PanelSession s) @trusted
 {
     auto sPtr = &s;
     const q = s.homeSearch.value.strip.toLower;
 
-    // Built-in DUI Engine Configurator card (always visible on Home when matching search).
-    Widget[] appCards;
-    if (matchesFilter("dui engine configurator defaults scroll bounce rendering smoothing", q))
+    Widget[] sideKids = [
+        Label("Catalog", LabelStyle.caption),
+        SearchField(s.homeSearch, "Find configs on this device…").width(Length.percent(100)),
+    ];
+
+    bool anyCli;
+    string lastTool;
+    foreach (row; s.discovered)
     {
-        appCards ~= hintSurface(
-            VStack(
-                HStack(
-                    VectorIcon(lucideCpu(), 22),
-                    Label("DUI Engine Configurator", LabelStyle.headline),
-                    Badge("Engine", BadgeVariant.accent),
-                    Spacer()
-                ).spacing(8).alignItems(AlignItems.Center).width(Length.percent(100)),
-                Text("Customize shared scroll distance, smooth wheel animation, Apple/Android overscroll bounceback, scrollbar style, and rendering defaults for all DUI apps.")
-                    .fontSize(12).wrap(true).width(Length.percent(100)),
-                HStack(
-                    StyledButton("Configure Engine Defaults", ButtonVariant.accent, () @trusted {
-                        openDuiEngineConfigurator(*sPtr);
-                    }),
-                    Spacer(),
-                    Label("defaults-v0.1.kdl", LabelStyle.caption)
-                ).spacing(8).alignItems(AlignItems.Center).width(Length.percent(100))
-            ).spacing(8).padding(16).width(Length.percent(100)).alignItems(AlignItems.Stretch),
-            SurfaceRole.card, true);
+        const r = row;
+        const hay = r.toolTitle ~ " " ~ r.configTitle ~ " " ~ r.configPath ~ " " ~ r.description ~ " " ~ r.command ~ " " ~ r.surface;
+        if (!matchesFilter(hay, q))
+            continue;
+        if (r.category == "engine")
+            continue;
+        if (!anyCli)
+        {
+            sideKids ~= Label("Command-line tools", LabelStyle.caption);
+            anyCli = true;
+        }
+        if (r.toolId != lastTool)
+        {
+            lastTool = r.toolId;
+            sideKids ~= Label(r.toolTitle, LabelStyle.caption);
+        }
+        const selected = s.view == PanelView.editor && !s.editingDuiDefaults && s.doc.path == r.configPath;
+        const caption = r.configExists ? baseName(r.configPath) : "Create on open";
+        auto icon = r.surface == "gui" ? lucideSettings() : lucideTerminal();
+        sideKids ~= treeRow(r.configTitle, caption, selected, makeOpenDiscovered(sPtr, r), icon);
     }
 
+    bool anyEngine;
+    foreach (row; s.discovered)
+    {
+        const r = row;
+        if (r.category != "engine")
+            continue;
+        const hay = r.toolTitle ~ " " ~ r.configTitle ~ " " ~ r.description;
+        if (!matchesFilter(hay, q))
+            continue;
+        if (!anyEngine)
+        {
+            sideKids ~= Separator();
+            sideKids ~= Label("Engines", LabelStyle.caption);
+            anyEngine = true;
+        }
+        const selected = s.editingDuiDefaults;
+        sideKids ~= treeRow(r.configTitle, r.toolTitle, selected, makeOpenDiscovered(sPtr, r), lucideCpu());
+    }
+    if (!anyEngine && matchesFilter("dui engine configurator defaults", q))
+    {
+        sideKids ~= Separator();
+        sideKids ~= Label("Engines", LabelStyle.caption);
+        sideKids ~= treeRow("DUI Engine Defaults", "defaults-v0.1.kdl", s.editingDuiDefaults, () @trusted {
+            openDuiEngineConfigurator(*sPtr);
+        }, lucideCpu());
+    }
+
+    bool anyApp;
     foreach (entry; s.apps)
     {
         const e = entry;
-        if (!matchesFilter(e.displayName ~ " " ~ e.description ~ " " ~ e.appId ~ " " ~ e.category, q))
+        if (!matchesFilter(e.displayName ~ " " ~ e.description ~ " " ~ e.appId ~ " " ~ e.category ~ " " ~ e.configPath, q))
             continue;
-        appCards ~= hintSurface(
-            VStack(
-                HStack(
-                    VectorIcon(lucideSettings(), 20),
-                    Label(e.displayName, LabelStyle.headline),
-                    Badge(e.category.length ? e.category : "App", BadgeVariant.outline),
-                    Spacer()
-                ).spacing(8).alignItems(AlignItems.Center).width(Length.percent(100)),
-                Text(e.description.length ? e.description : e.configPath)
-                    .fontSize(12).wrap(true).width(Length.percent(100)),
-                HStack(
-                    StyledButton("Open Settings", ButtonVariant.bordered, () @trusted {
-                        loadDocumentPath(*sPtr, e.configPath, e.schemaPath);
-                    }),
-                    Spacer(),
-                    Label(baseName(e.configPath), LabelStyle.caption)
-                ).spacing(8).alignItems(AlignItems.Center).width(Length.percent(100))
-            ).spacing(8).padding(16).width(Length.percent(100)).alignItems(AlignItems.Stretch),
-            SurfaceRole.card, true);
+        if (!anyApp)
+        {
+            sideKids ~= Separator();
+            sideKids ~= Label("Applications", LabelStyle.caption);
+            anyApp = true;
+        }
+        const selected = !s.editingDuiDefaults && s.doc.path == e.configPath;
+        sideKids ~= treeRow(e.displayName, e.category.length ? e.category : "App", selected,
+            makeOpenApp(sPtr, e.configPath, e.schemaPath), lucideSettings());
     }
 
-    Widget[] recentRows;
+    bool anyRecent;
     foreach (rf; s.registry.files)
     {
         const p = rf.path;
-        const lbl = rf.title.length ? format("%s — %s", rf.title, baseName(p)) : baseName(p);
+        const lbl = rf.title.length ? rf.title : baseName(p);
         if (!matchesFilter(lbl ~ " " ~ p, q))
             continue;
-        recentRows ~= hintSurface(
-            HStack(
-                VectorIcon(lucideFileText(), 16),
-                VStack(
-                    Label(lbl, LabelStyle.body),
-                    Label(p, LabelStyle.caption)
-                ).spacing(2).flexGrow(1).alignItems(AlignItems.Start),
-                StyledButton("Open", ButtonVariant.bordered, () @trusted {
-                    loadDocumentPath(*sPtr, p);
-                })
-            ).spacing(10).paddingXY(12, 8).width(Length.percent(100)).alignItems(AlignItems.Center),
-            SurfaceRole.listRow, false, 6);
+        if (!anyRecent)
+        {
+            sideKids ~= Separator();
+            sideKids ~= Label("Recent files", LabelStyle.caption);
+            anyRecent = true;
+        }
+        const selected = !s.editingDuiDefaults && s.doc.path == p;
+        sideKids ~= treeRow(lbl, p, selected, makeOpenPath(sPtr, p), lucideFileText());
     }
-    if (!recentRows.length)
-        recentRows ~= Label(q.length ? "No recent files match your search." : "No recent config files yet. Use Open File… below or pick an app above.", LabelStyle.secondary);
 
+    if (sideKids.length <= 2)
+        sideKids ~= Label(q.length ? "No catalog entries match your search." : "No participating configs yet.", LabelStyle.secondary);
+
+    return hintSurface(
+        ScrollView(VStack(sideKids).spacing(4).padding(10).width(Length.percent(100)).alignItems(AlignItems.Stretch))
+            .width(Length.percent(100)).height(Length.percent(100)).clipContent(true).alignItems(AlignItems.Start),
+        SurfaceRole.sidebar
+    ).width(280).height(Length.percent(100));
+}
+
+private Widget buildWorkspace(ref PanelSession s) @trusted
+{
+    Widget right;
+    if (s.view == PanelView.editor && s.doc.merged !is null)
+        right = buildEditorPane(s);
+    else
+        right = buildHomePane(s);
+    return HStack(buildCatalogTree(s), Separator(true), right)
+        .flexGrow(1).width(Length.percent(100)).clipContent(true).alignItems(AlignItems.Stretch);
+}
+
+private Widget buildHomePane(ref PanelSession s) @trusted
+{
+    auto sPtr = &s;
     auto openRow = HStack(
-        boundTextField(s.pathInput, "Path to JSON, JSON5, YAML, TOML, KDL, SDLang, INI, or .tfvars…", () @safe {
+        boundTextField(s.pathInput, "Path to JSON, JSON5, YAML, TOML, KDL, SDLang, INI, .npmrc, or .tfvars…", () @safe {
             () @trusted {
                 if (sPtr.pathInput.value.length)
                     loadDocumentPath(*sPtr, sPtr.pathInput.value);
@@ -211,81 +274,21 @@ private Widget buildHomeScreen(ref PanelSession s) @trusted
     ).spacing(8).width(Length.percent(100)).alignItems(AlignItems.Center);
 
     auto content = VStack(
-        VStack(
-            Label("UniConfig Control Panel", LabelStyle.title1),
-            Text("Edit registered app settings, shared DUI engine defaults, and schema-validated config files with atomic lock-safe writes.")
-                .fontSize(13).wrap(true).width(Length.percent(100)),
-            SearchField(s.homeSearch, "Find apps, engines, or config files…").width(Length.percent(100))
-        ).spacing(6).width(Length.percent(100)).alignItems(AlignItems.Stretch),
-        Label("Registered Apps & Engines", LabelStyle.title2),
-        VStack(appCards).spacing(10).width(Length.percent(100)).alignItems(AlignItems.Stretch),
-        Label("Open Config File", LabelStyle.title2),
+        Label("This device", LabelStyle.title1),
+        Text("The tree on the left lists configs UniConfig can edit on this machine. Command-line tools appear when their executable is on PATH. Apps that ship their own catalog appear under Applications.")
+            .fontSize(13).wrap(true).width(Length.percent(100)),
+        Label("Open a file", LabelStyle.title2),
         openRow,
-        Label("Recent Files", LabelStyle.title2),
-        VStack(recentRows).spacing(4).width(Length.percent(100)).alignItems(AlignItems.Stretch)
+        Text("Pick a row in the catalog to open that tool's settings. Fallback specs are maintained in this repository until the upstream project takes ownership.")
+            .fontSize(12).wrap(true).width(Length.percent(100))
     ).padding(20).spacing(14).width(Length.percent(100)).alignItems(AlignItems.Stretch);
 
-    return ScrollView(content).flexGrow(1).width(Length.percent(100)).clipContent(true).alignItems(AlignItems.Start);
+    return ScrollView(content).flexGrow(1).height(Length.percent(100)).clipContent(true).alignItems(AlignItems.Start);
 }
 
-private Widget buildEditorScreen(ref PanelSession s) @trusted
+private Widget buildEditorPane(ref PanelSession s) @trusted
 {
     auto sPtr = &s;
-
-    // Left sidebar
-    Widget[] sideKids = [
-        StyledButton("← All Apps (Home)", ButtonVariant.plain, () @trusted {
-            sPtr.view = PanelView.home;
-            bump(*sPtr);
-        }).width(Length.percent(100)),
-        Separator(),
-        Label("Engines & Apps", LabelStyle.caption),
-        hintSurface(
-            HStack(
-                VectorIcon(lucideCpu(), 14),
-                Label("DUI Engine Defaults", LabelStyle.secondary)
-            ).spacing(6).paddingXY(8, 6).width(Length.percent(100)).alignItems(AlignItems.Center)
-             .focusable().onClick(() @trusted { openDuiEngineConfigurator(*sPtr); }),
-            s.editingDuiDefaults ? SurfaceRole.listRowSelected : SurfaceRole.listRow, false, 6),
-    ];
-    foreach (entry; s.apps)
-    {
-        const e = entry;
-        const selected = !s.editingDuiDefaults && s.doc.path == e.configPath;
-        sideKids ~= hintSurface(
-            HStack(
-                VectorIcon(lucideSettings(), 14),
-                Label(e.displayName, LabelStyle.secondary)
-            ).spacing(6).paddingXY(8, 6).width(Length.percent(100)).alignItems(AlignItems.Center)
-             .focusable().onClick(() @trusted { loadDocumentPath(*sPtr, e.configPath, e.schemaPath); }),
-            selected ? SurfaceRole.listRowSelected : SurfaceRole.listRow, false, 6);
-    }
-    if (s.registry.files.length)
-    {
-        sideKids ~= Separator();
-        sideKids ~= Label("Recent Files", LabelStyle.caption);
-        foreach (rf; s.registry.files)
-        {
-            const p = rf.path;
-            const lbl = rf.title.length ? rf.title : baseName(p);
-            const selected = !s.editingDuiDefaults && s.doc.path == p;
-            sideKids ~= hintSurface(
-                HStack(
-                    VectorIcon(lucideFileText(), 14),
-                    Label(lbl, LabelStyle.secondary)
-                ).spacing(6).paddingXY(8, 6).width(Length.percent(100)).alignItems(AlignItems.Center)
-                 .focusable().onClick(() @trusted { loadDocumentPath(*sPtr, p); }),
-                selected ? SurfaceRole.listRowSelected : SurfaceRole.listRow, false, 6);
-        }
-    }
-
-    auto sidebar = hintSurface(
-        ScrollView(VStack(sideKids).spacing(4).padding(10).width(Length.percent(100)).alignItems(AlignItems.Stretch))
-            .width(Length.percent(100)).height(Length.percent(100)).clipContent(true).alignItems(AlignItems.Start),
-        SurfaceRole.sidebar
-    ).width(240).height(Length.percent(100));
-
-    // Right pane
     ConfigFormOptions opts;
     opts.filterQuery = s.editorSearch.value;
     opts.onBrowsePath = s.onBrowseFile;
@@ -302,7 +305,7 @@ private Widget buildEditorScreen(ref PanelSession s) @trusted
         }
     };
 
-    auto actionsRow = HStack(
+    Widget[] actionKids = [
         StyledButton("Save Now", ButtonVariant.accent, () @trusted { saveDocumentCurrent(*sPtr); }),
         StyledButton("Reload", ButtonVariant.bordered, () @trusted {
             if (sPtr.editingDuiDefaults)
@@ -314,21 +317,44 @@ private Widget buildEditorScreen(ref PanelSession s) @trusted
             sPtr.status = "Wrote " ~ writeDebugDump();
             bump(*sPtr);
         }),
+    ];
+    if (s.activeSpec.ownership == "fallback" && s.activeSpec.claimUrl.length)
+    {
+        const claim = s.activeSpec.claimUrl;
+        actionKids ~= StyledButton("Ask maintainers to own this spec", ButtonVariant.secondary, () @trusted {
+            browse(claim);
+        });
+    }
+    else if (s.activeSpec.repository.length)
+    {
+        const repo = s.activeSpec.repository;
+        actionKids ~= StyledButton("Open upstream repo", ButtonVariant.plain, () @trusted {
+            browse(repo);
+        });
+    }
+
+    auto actionsRow = HStack(
+        HStack(actionKids).spacing(8).alignItems(AlignItems.Center),
         Spacer(),
         SearchField(s.editorSearch, "Find settings…").width(260)
     ).spacing(8).width(Length.percent(100)).alignItems(AlignItems.Center);
 
+    Widget[] headerKids = [buildDocumentBanner(s.doc)];
+    if (s.activeSpec.ownership == "fallback")
+    {
+        headerKids ~= Text("This is an in-house UniConfig spec stored in the UniConfig repository. Upstream developers can take ownership by shipping their own catalog.")
+            .fontSize(12).wrap(true).width(Length.percent(100));
+    }
+
     auto rightContent = VStack(
-        buildDocumentBanner(s.doc),
-        actionsRow,
-        buildConfigForm(s.doc.merged, onChanged, opts)
+        headerKids ~ [
+            actionsRow,
+            buildConfigForm(s.doc.merged, onChanged, opts)
+        ]
     ).padding(16).spacing(12).width(Length.percent(100)).alignItems(AlignItems.Stretch);
 
-    auto rightPane = ScrollView(rightContent).flexGrow(1).height(Length.percent(100))
+    return ScrollView(rightContent).flexGrow(1).height(Length.percent(100))
         .clipContent(true).alignItems(AlignItems.Start);
-
-    return HStack(sidebar, Separator(true), rightPane)
-        .flexGrow(1).width(Length.percent(100)).clipContent(true).alignItems(AlignItems.Stretch);
 }
 
 private Widget buildAboutScreen(ref PanelSession s) @trusted

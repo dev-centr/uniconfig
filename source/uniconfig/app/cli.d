@@ -60,7 +60,7 @@ bool runCli(string[] args, out int exitCode, out string openPath)
         || rest[0] == "dump" || rest[0] == "validate" || rest[0] == "get"
         || rest[0] == "set" || rest[0] == "register-app" || rest[0] == "unregister-app"
         || rest[0] == "register-catalog" || rest[0] == "unregister-catalog"
-        || rest[0] == "debug-dump")
+        || rest[0] == "debug-dump" || rest[0] == "discover")
         attachParentConsoleForCli();
 
     if (rest[0] == "--version" || rest[0] == "-V")
@@ -100,6 +100,12 @@ bool runCli(string[] args, out int exitCode, out string openPath)
     if (rest[0] == "apps")
     {
         listApps(asJson);
+        stdout.flush();
+        return true;
+    }
+    if (rest[0] == "discover")
+    {
+        listDiscovered(asJson);
         stdout.flush();
         return true;
     }
@@ -191,6 +197,7 @@ string helpText()
 Usage:
   uniconfig [FILE]
   uniconfig apps [--json]
+  uniconfig discover [--json]
   uniconfig list [--json]
   uniconfig get FILE DOTTED_KEY [--json]
   uniconfig set FILE DOTTED_KEY VALUE [--json]
@@ -207,6 +214,37 @@ Usage:
   uniconfig --help
 
 Docs: ` ~ appDocs;
+}
+
+private void listDiscovered(bool asJson)
+{
+    import uniconfig.app.discover : discoverMachineConfigs;
+
+    auto rows = discoverMachineConfigs();
+    if (asJson)
+    {
+        JSONValue[] items;
+        foreach (r; rows)
+        {
+            items ~= JSONValue([
+                "toolId": JSONValue(r.toolId),
+                "toolTitle": JSONValue(r.toolTitle),
+                "command": JSONValue(r.command),
+                "surface": JSONValue(r.surface),
+                "ownership": JSONValue(r.ownership),
+                "configTitle": JSONValue(r.configTitle),
+                "configPath": JSONValue(r.configPath),
+                "profileId": JSONValue(r.profileId),
+                "configExists": JSONValue(r.configExists),
+                "claimUrl": JSONValue(r.claimUrl),
+            ]);
+        }
+        writeln(JSONValue(items).toPrettyString());
+        return;
+    }
+    foreach (r; rows)
+        writeln(r.toolTitle, "  ", r.configTitle, "  -> ", r.configPath,
+            r.configExists ? "" : "  (create on open)");
 }
 
 private void listApps(bool asJson)
@@ -324,11 +362,40 @@ private int setKey(string path, string dottedKey, string val, bool asJson)
     }
 }
 
+private bool secretKey(string key)
+{
+    import std.string : toLower;
+    auto k = key.toLower;
+    return k.canFind("token") || k.canFind("password") || k.canFind("secret")
+        || k.canFind("_auth") || k.canFind("authtoken");
+}
+
+private JSONValue redactSecrets(JSONValue j, string key = "")
+{
+    if (j.type == JSONType.object)
+    {
+        JSONValue[string] obj;
+        foreach (k, v; j.object)
+            obj[k] = secretKey(k) ? JSONValue("[redacted]") : redactSecrets(v, k);
+        return JSONValue(obj);
+    }
+    if (j.type == JSONType.array)
+    {
+        JSONValue[] arr;
+        foreach (v; j.array)
+            arr ~= redactSecrets(v, key);
+        return JSONValue(arr);
+    }
+    if (secretKey(key))
+        return JSONValue("[redacted]");
+    return j;
+}
+
 void dumpFile(string path)
 {
     auto ctx = makeOpenContext();
     auto d = openDocument(path, ctx);
-    auto j = d.merged.toJson();
+    auto j = redactSecrets(d.merged.toJson());
     writeln(toJSON(j, true));
     auto missing = missingFields(d.merged);
     if (missing.length)
@@ -379,7 +446,7 @@ private int runSelfTest()
     app.init((ref UiBuilder ui) @trusted => buildPanelRoot(s, app, null), new SoftwareBackend(1140, 780));
     app.dew.resize(1140, 780);
     app.frame(0);
-    writeln("ok Home (", app.dew.ui.store.length, " nodes)");
+    writeln("ok Home (", app.dew.ui.store.length, " nodes, discovered=", s.discovered.length, ")");
 
     openDuiEngineConfigurator(s);
     app.requestRebuild();

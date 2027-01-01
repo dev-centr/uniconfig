@@ -20,7 +20,7 @@ Syntax parsers live in the engine. **Semantic vocabulary** (which fields exist) 
 
 See xref:howto-ship-vocabulary.adoc[Ship vocabulary with your app]. You do not open PRs to UniConfig for normal app settings.
 
-Bundled `fallback-catalog/` beside the executable covers Git, DUB, Terraform, and similar tools that never ship their own vocabulary.
+Bundled `fallback-catalog/` beside the executable covers Git, DUB, Terraform, npm, pnpm, Bun, and similar tools that never ship their own vocabulary. The left catalog tree shows those tools when their command is on PATH.
 
 == Get it
 

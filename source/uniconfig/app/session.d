@@ -3,6 +3,7 @@ module uniconfig.app.session;
 import app_essentials;
 import dui;
 import uniconfig.app.cli : makeOpenContext;
+import uniconfig.app.discover;
 import uniconfig.app.paths : registryFile;
 import uniconfig.app.versioninfo;
 import uniconfig.core;
@@ -19,6 +20,8 @@ struct PanelSession
     OpenedDocument doc;
     ConfigRegistry registry;
     AppConfigEntry[] apps;
+    DiscoveredConfig[] discovered;
+    DiscoveredConfig activeSpec;
     OpenContext ctx;
     PanelView view = PanelView.home;
     State!int tick = State!int(0);
@@ -63,11 +66,17 @@ void refreshApps(ref PanelSession s) @trusted
     s.apps = loadAppRegistry();
 }
 
+void refreshDiscovery(ref PanelSession s) @trusted
+{
+    s.discovered = discoverMachineConfigs();
+}
+
 void initPanelSession(ref PanelSession s, string pendingPath) @trusted
 {
     s.ctx = makeOpenContext();
     s.registry = loadRegistry(registryFile());
     refreshApps(s);
+    refreshDiscovery(s);
     if (pendingPath.length)
         s.pathInput = pendingPath;
     s.view = PanelView.home;

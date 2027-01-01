@@ -92,7 +92,7 @@ Call `unregisterCatalogSource("com.mycompany.myapp")` from your uninstaller, or 
 
 == Fallback pack (optional)
 
-Popular third-party tools may appear in the app's bundled `fallback-catalog/` only. That is **not** the normal extension path for your app.
+Popular third-party tools may appear in the app's bundled `fallback-catalog/` only. That is **not** the normal extension path for your app. Fallback specs are marked `ownership fallback` and the panel offers **Ask maintainers to own this spec** so the upstream project can later register its own catalog.
 
 == Related
 

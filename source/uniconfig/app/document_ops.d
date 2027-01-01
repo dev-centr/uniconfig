@@ -7,6 +7,7 @@ import std.exception : enforce;
 import std.file : exists, mkdirRecurse;
 import std.format : format;
 import std.path : baseName, dirName;
+import uniconfig.app.discover : DiscoveredConfig, ensureConfigFile, findDiscoveredByPath;
 import uniconfig.app.paths : registryFile;
 import uniconfig.app.session;
 import uniconfig.core;
@@ -31,6 +32,8 @@ bool loadDocumentPath(ref PanelSession s, string path, string schemaOverridePath
         saveRegistry(s.registry, registryFile());
         resetConfigFormStates();
         s.editingDuiDefaults = false;
+        auto found = findDiscoveredByPath(s.discovered, s.doc.path);
+        s.activeSpec = found is null ? DiscoveredConfig.init : *found;
         s.view = PanelView.editor;
         s.showAbout = false;
         s.editorSearch = "";
@@ -72,6 +75,15 @@ bool openDuiEngineConfigurator(ref PanelSession s) @trusted
         s.doc = doc;
         resetConfigFormStates();
         s.editingDuiDefaults = true;
+        s.activeSpec = DiscoveredConfig.init;
+        foreach (row; s.discovered)
+        {
+            if (row.profileId == "dui-engine-defaults")
+            {
+                s.activeSpec = row;
+                break;
+            }
+        }
         s.view = PanelView.editor;
         s.showAbout = false;
         s.editorSearch = "";
@@ -85,6 +97,28 @@ bool openDuiEngineConfigurator(ref PanelSession s) @trusted
         bump(s);
         return false;
     }
+}
+
+bool openDiscoveredConfig(ref PanelSession s, DiscoveredConfig row) @trusted
+{
+    if (row.profileId == "dui-engine-defaults")
+        return openDuiEngineConfigurator(s);
+    if (!row.configPath.length)
+    {
+        s.status = "No config path for " ~ row.toolTitle;
+        bump(s);
+        return false;
+    }
+    if (!exists(row.configPath))
+    {
+        if (!row.createIfMissing || !ensureConfigFile(row.configPath))
+        {
+            s.status = "Missing " ~ row.configPath;
+            bump(s);
+            return false;
+        }
+    }
+    return loadDocumentPath(s, row.configPath);
 }
 
 bool saveDocumentCurrent(ref PanelSession s) @trusted
