@@ -124,7 +124,7 @@ private Widget treeRow(string label, string caption, bool selected, void delegat
     ];
     return hintSurface(
         HStack(kids).spacing(6).paddingXY(8, 6).width(Length.percent(100)).alignItems(AlignItems.Center)
-            .focusable().onClick(onClick),
+            .focusable().cursor(CursorShape.Pointer).onClick(onClick),
         selected ? SurfaceRole.listRowSelected : SurfaceRole.listRow, false, 6);
 }
 
