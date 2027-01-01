@@ -5,6 +5,7 @@
 === Depend on dui 0.8.15 and dew 0.1.31
 
 * Bumped the DUB pins to `dui` `~>0.8.15` and `dew` `~>0.1.31`.
+* Pinned `configui-dui` to `bb71d1a85399c28e24a350b9b0e83e1b2e96b366` (`0.5.1`).
 
 === Key lifecycle on profiles
 
