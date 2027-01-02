@@ -1,4 +1,10 @@
-= Changelog
+= Changelog
+== 2027-01-01
+
+=== App Updater launch gate
+
+* Uses app-essentials 0.3.2, so launch asks the suite App Updater and Check for updates talks to that service when it is running.
+
 
 Functional notes for the desktop app. Library details: https://github.com/dev-centr/uniconfig-core
 
